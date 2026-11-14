@@ -1,0 +1,132 @@
+/* =========================================================
+   HOMEWORK DETAIL BANNER SECTION
+   ========================================================= */
+.homework-detail-banner {
+    width: 100%;
+    padding: 28px 36px;
+    background-color: rgb(23, 23, 40);
+    border-radius: 10px;
+    color: white;
+    box-shadow: 0 6px 18px rgba(23, 23, 40, 0.14);
+}
+
+.homework-detail-banner-info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.homework-detail-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#homework-detail-title {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #ffffff;
+}
+
+.homework-detail-badge {
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background-color: rgba(255, 0, 0, 0.15);
+    color: #fd7474;
+    border: 1px solid rgba(251, 146, 60, 0.4);
+    flex-shrink: 0;
+}
+
+.homework-detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+}
+
+.homework-detail-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* =========================================================
+   INSTRUCTIONS & SUBMISSION CARD
+   ========================================================= */
+.homework-detail-card {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0px 4px 12px rgba(15, 23, 42, 0.05);
+    padding: 28px 32px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.homework-detail-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.homework-detail-section h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: rgb(23, 23, 40);
+}
+
+.homework-detail-section p {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: #475569;
+}
+
+.homework-detail-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #f1f5f9;
+}
+
+.homework-submission-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    background-color: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+}
+
+.homework-file-input {
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+.homework-submit-btn {
+    padding: 10px 20px;
+    background-color: rgb(23, 23, 40);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.homework-submit-btn:hover {
+    background-color: rgb(42, 42, 72);
+    transform: translateY(-1px);
+}

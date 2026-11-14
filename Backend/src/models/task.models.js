@@ -15,6 +15,11 @@ class Task extends Model {
             as: 'subject',
             foreignKey: 'subjectId',
         });
+
+        this.hasMany(models.TaskSubmission, {
+            as: 'submissions',
+            foreignKey: 'taskId',
+        });
     }
 }
 
@@ -44,6 +49,11 @@ const taskSchema = {
         type: DataTypes.TEXT,
         allowNull: false,
         field: 'description',
+    },
+    dueDate: {
+        type: DataTypes.DATE,
+        allowNull: true,
+        field: 'due_date',
     },
 };
 

@@ -1,0 +1,197 @@
+/* =========================================================
+   SUBJECTS BANNER SECTION
+   ========================================================= */
+.subjects-banner {
+    width: 100%;
+    padding: 28px 36px;
+    background-color: rgb(23, 23, 40);
+    border-radius: 10px;
+    color: white;
+    box-shadow: 0 6px 18px rgba(23, 23, 40, 0.14);
+
+    display: flex;
+    align-items: center;
+}
+
+.subjects-banner-data {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#subjects-title {
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.subjects-banner-data p {
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: #cbd5e1;
+    letter-spacing: 0.3px;
+}
+
+/* =========================================================
+   SUBJECT CARDS GRID SECTION
+   ========================================================= */
+.subjects-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 20px;
+}
+
+.subject-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0px 4px 12px rgba(15, 23, 42, 0.05);
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.subject-card:hover {
+    background-color: #f8fafc;
+    border-color: var(--subject-color, rgb(23, 23, 40));
+    box-shadow: 0px 10px 24px rgba(23, 23, 40, 0.1);
+}
+
+.subject-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.subject-card-header h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: rgb(23, 23, 40);
+}
+
+.subject-id {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.subject-card-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.subject-detail-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+.subject-detail-icon {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.subject-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.82rem;
+}
+
+.subject-tasks {
+    font-weight: 600;
+    color: #047857;
+}
+
+.subject-tasks.has-pending {
+    color: #c2410c;
+}
+
+/* =========================================================
+   SUBJECT GRADES TABLE SECTION
+   ========================================================= */
+.subjects-grades-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.subjects-grades-section h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: rgb(23, 23, 40);
+}
+
+.subjects-table-container {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0px 4px 12px rgba(15, 23, 42, 0.05);
+    overflow-x: auto;
+}
+
+.subjects-grades-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.subjects-grades-table thead {
+    background-color: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.subjects-grades-table th {
+    padding: 16px 24px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+}
+
+.subjects-grades-table tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.2s ease;
+}
+
+.subjects-grades-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.subjects-grades-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.subjects-grades-table td {
+    padding: 16px 24px;
+    font-size: 0.95rem;
+    color: #475569;
+}
+
+.subjects-grade-name {
+    font-weight: 600;
+    color: rgb(23, 23, 40) !important;
+}
+
+.subjects-grade-final {
+    font-weight: 700;
+    color: rgb(23, 23, 40) !important;
+}

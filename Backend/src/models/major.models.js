@@ -20,6 +20,11 @@ class Major extends Model {
             as: 'subjectMajors',
             foreignKey: 'majorId',
         });
+
+        this.hasMany(models.Student, {
+            as: 'students',
+            foreignKey: 'majorId',
+        });
     }
 }
 

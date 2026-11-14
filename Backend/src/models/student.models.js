@@ -15,7 +15,22 @@ class Student extends Model {
         this.belongsTo(models.Users, {
             as:'user',
             foreignKey:'id'
-        })
+        });
+
+        this.belongsTo(models.Major, {
+            as: 'major',
+            foreignKey: 'majorId',
+        });
+
+        this.hasMany(models.StudentSubject, {
+            as: 'studentSubjects',
+            foreignKey: 'studentId',
+        });
+
+        this.hasMany(models.TaskSubmission, {
+            as: 'taskSubmissions',
+            foreignKey: 'studentId',
+        });
     }
 }
 
@@ -30,6 +45,23 @@ const studentSchema = {
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE',
+    },
+    majorId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        field: 'major_id',
+        references: {
+            model: 'majors',
+            key: 'id',
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL',
+    },
+    semester: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 1,
+        field: 'semester',
     },
 
 }

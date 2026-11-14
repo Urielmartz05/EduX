@@ -69,7 +69,7 @@ const userSchema = {
             key: 'id',
         },
         onUpdate: 'CASCADE',
-        onDelete: 'SET NULL',
+        onDelete: 'RESTRICT',
     },
 };
 

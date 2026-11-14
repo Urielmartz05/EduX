@@ -8,6 +8,10 @@ import { SubjectMajor, subjectMajorSchema } from "./subjectMajors.models.js";
 import { Task, taskSchema } from "./task.models.js";
 import { Teacher, teacherSchema } from "./teacher.models.js";
 import { TeacherSubject, teacherSubjectSchema } from "./teacherSubject.models.js";
+import { StudentSubject, studentSubjectSchema } from "./studentSubject.models.js";
+import { TaskSubmission, taskSubmissionSchema } from "./taskSubmission.models.js";
+import { Schedule, scheduleSchema } from "./schedule.models.js";
+import { Announcement, announcementSchema } from "./announcement.models.js";
 
 function setupModels(sequelize) {
     // 1. Inicialización de modelos
@@ -20,7 +24,11 @@ function setupModels(sequelize) {
     Subject.init(subjectSchema, Subject.config(sequelize));
     SubjectMajor.init(subjectMajorSchema, SubjectMajor.config(sequelize));
     TeacherSubject.init(teacherSubjectSchema, TeacherSubject.config(sequelize));
+    StudentSubject.init(studentSubjectSchema, StudentSubject.config(sequelize));
     Task.init(taskSchema, Task.config(sequelize));
+    TaskSubmission.init(taskSubmissionSchema, TaskSubmission.config(sequelize));
+    Schedule.init(scheduleSchema, Schedule.config(sequelize));
+    Announcement.init(announcementSchema, Announcement.config(sequelize));
     
     // 2. Asociaciones
     Role.associate(sequelize.models);
@@ -32,7 +40,11 @@ function setupModels(sequelize) {
     Subject.associate(sequelize.models);
     SubjectMajor.associate(sequelize.models);
     TeacherSubject.associate(sequelize.models);
+    StudentSubject.associate(sequelize.models);
     Task.associate(sequelize.models);
+    TaskSubmission.associate(sequelize.models);
+    Schedule.associate(sequelize.models);
+    Announcement.associate(sequelize.models);
 }
 
 export default setupModels;

@@ -44,7 +44,7 @@ const directorSchema = {
             key: 'id',
         },
         onUpdate: 'CASCADE',
-        onDelete: 'SET NULL',
+        onDelete: 'RESTRICT',
     },
 };
 

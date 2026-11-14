@@ -12,14 +12,14 @@ class StudentService {
 
     async findAll() {
         const res = await models.Student.findAll({
-            include: ['user'],
+            include: ['user', 'major', 'studentSubjects', 'taskSubmissions'],
         });
         return res;
     }
 
     async findOne(id) {
         const res = await models.Student.findByPk(id, {
-            include: ['user'],
+            include: ['user', 'major', 'studentSubjects', 'taskSubmissions'],
         });
         if (!res) {
             throw new Error('Student not found');
