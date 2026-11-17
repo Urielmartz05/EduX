@@ -2,6 +2,24 @@ import UsersService from '../service/users.service.js';
 
 const service = new UsersService();
 
+const auth = async(req, res) => {
+
+     try {
+        if (!req.body.email || !req.body.password) {
+            return res.status(400).json({ message: 'uncompleted data' });
+        }
+
+        const response = await service.auth(req.body);
+        if (!response) {
+            return res.status(401).json({ message: 'Invalid credentials' });
+        }
+        return res.status(200).json({ message: 'Login successful', data: response });
+    } catch (error) {
+        return res.status(500).json({ message: error.message || error });
+    }
+
+}
+
 const create = async (req, res) => {
     try {
         if (!req.body.email || !req.body.password || !req.body.firstName || !req.body.lastName || !req.body.roleId) {
@@ -55,6 +73,7 @@ const destroy = async (req, res) => {
 };
 
 export {
+    auth,
     create,
     get,
     getById,

@@ -52,9 +52,9 @@ const taskSubmissionSchema = {
         onDelete: 'CASCADE',
     },
     status: {
-        type: DataTypes.STRING(20),
+        type: DataTypes.BOOLEAN,
         allowNull: false,
-        defaultValue: 'Pending',
+        defaultValue: false,
         field: 'status',
     },
     fileUrl: {
@@ -66,6 +66,11 @@ const taskSubmissionSchema = {
         type: DataTypes.DATE,
         allowNull: true,
         field: 'submitted_at',
+    },
+    grade: {
+        type: DataTypes.DECIMAL(5, 2),
+        allowNull: true,
+        field: 'grade',
     },
 };
 

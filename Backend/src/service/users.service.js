@@ -10,6 +10,17 @@ class UsersService {
         return res;
     }
 
+    async auth(data){
+        const res = await models.Users.findOne({
+            where: {
+                email: data.email,
+                password: data.password,
+            },
+            include: ['role'],
+        });
+        return res;
+    }
+
     async findAll() {
         const res = await models.Users.findAll({
             include: ['role'],

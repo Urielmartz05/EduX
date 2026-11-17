@@ -15,23 +15,53 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: rgb(23, 23, 40);
+    padding: 0 28px;
+    background: linear-gradient(90deg, rgb(23, 23, 40) 0%, rgb(30, 33, 56) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
 
     color: white;
 }
 
-.header-logo{
+.header-logo {
     display: flex;
     align-items: center;
-    padding-left: 24px;
 }
 
-.header-options{
+.header-logo h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    line-height: 1;
+}
+
+.header-logo-accent {
+    color: #60a5fa;
+}
+
+.header-options {
     display: flex;
     align-items: center;
-    padding-right: 24px;
+    gap: 12px;
 }
 
-.header-options p {
-    font-size: x-large;
+.header-icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    font-size: 1.45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header-icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
 }

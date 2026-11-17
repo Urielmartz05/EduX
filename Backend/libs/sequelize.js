@@ -16,6 +16,6 @@ const sequelize = new Sequelize(
 );
 
 setupModels(sequelize);
-sequelize.sync({alter: true});
+await sequelize.sync();
 
 export default sequelize;

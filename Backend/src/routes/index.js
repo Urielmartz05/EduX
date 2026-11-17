@@ -19,6 +19,7 @@ function routerApi(app) {
     app.use('/api', router);
 
     router.use('/users', usersRouter);
+    router.use('/users/auth', usersRouter)
     router.use('/directors', directorRouter);
     router.use('/majors', majorRouter);
     router.use('/roles', roleRouter);

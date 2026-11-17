@@ -3,9 +3,12 @@
    ========================================================= */
 .homework-detail-banner {
     width: 100%;
-    padding: 28px 36px;
-    background-color: rgb(23, 23, 40);
-    border-radius: 10px;
+    height: 185px;
+    padding: 24px 36px;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, rgb(23, 23, 40) 0%, rgb(35, 38, 66) 100%);
+    border-radius: 12px;
     color: white;
     box-shadow: 0 6px 18px rgba(23, 23, 40, 0.14);
 }
@@ -13,14 +16,24 @@
 .homework-detail-banner-info {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 18px;
 }
 
 .homework-detail-heading {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 16px;
+}
+
+.homework-detail-kicker {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 6px;
 }
 
 #homework-detail-title {
@@ -31,30 +44,44 @@
 }
 
 .homework-detail-badge {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     padding: 6px 14px;
     border-radius: 999px;
-    background-color: rgba(255, 0, 0, 0.15);
-    color: #fd7474;
-    border: 1px solid rgba(251, 146, 60, 0.4);
     flex-shrink: 0;
+}
+
+.homework-detail-badge.is-overdue {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.homework-detail-badge.is-pending {
+    background-color: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+    border: 1px solid rgba(251, 191, 36, 0.4);
 }
 
 .homework-detail-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 24px;
+    gap: 12px;
     color: #cbd5e1;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
 }
 
-.homework-detail-meta span {
+.homework-meta-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    font-weight: 500;
 }
 
 /* =========================================================
@@ -109,6 +136,13 @@
     border-radius: 10px;
 }
 
+.homework-submission-input-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
 .homework-file-input {
     font-size: 0.9rem;
     color: #475569;
@@ -129,4 +163,183 @@
 .homework-submit-btn:hover {
     background-color: rgb(42, 42, 72);
     transform: translateY(-1px);
+}
+
+
+.teacher-submissions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.teacher-grade-input {
+    width: 84px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: rgb(23, 23, 40);
+    background-color: #ffffff;
+}
+
+.teacher-grade-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+
+.teacher-review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.teacher-review-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.teacher-pager-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: rgb(23, 23, 40);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.teacher-pager-btn:hover:not(:disabled) {
+    background-color: #f1f5f9;
+}
+
+.teacher-pager-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.teacher-review-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 20px 22px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.teacher-review-student {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.teacher-review-student strong {
+    font-size: 1.02rem;
+    color: rgb(23, 23, 40);
+}
+
+.teacher-review-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.86rem;
+    color: #64748b;
+}
+
+.teacher-file-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.teacher-file-link:hover {
+    text-decoration: underline;
+}
+
+
+.teacher-detail-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.teacher-detail-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.teacher-detail-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.92rem;
+}
+
+.teacher-detail-meta-row span {
+    color: #64748b;
+}
+
+.teacher-detail-meta-row strong {
+    color: rgb(23, 23, 40);
+}
+
+.teacher-submission-file-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.teacher-submission-file-box strong {
+    display: block;
+    font-size: 0.92rem;
+    color: rgb(23, 23, 40);
+    margin-bottom: 4px;
+}
+
+.teacher-submission-file-box p {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.teacher-grade-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.teacher-grade-form label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+@media (max-width: 900px) {
+    .teacher-detail-grid {
+        grid-template-columns: 1fr;
+    }
 }
