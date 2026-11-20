@@ -38,3 +38,25 @@ export async function GetTaskSubmissions() {
     return response;
 
 }
+
+
+export async function UploadTaskSubmission(formData, submissionId = null) {
+    const token = localStorage.getItem('token');
+    const endpoint = submissionId
+        ? `http://localhost:3000/api/task-submissions/${submissionId}`
+        : 'http://localhost:3000/api/task-submissions';
+
+    const response = await fetch(endpoint, {
+        method: submissionId ? 'PUT' : 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Error uploading PDF');
+    }
+
+    return data;
+}

@@ -1,41 +1,104 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { FaBook, FaCalendarAlt, FaClock } from "react-icons/fa";
-import { GetTasks } from "../../services/StudentService.js";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { useUI } from "../../context/UIContext.jsx";
+import {
+  GetTaskSubmissions,
+  GetTasks,
+  UploadTaskSubmission,
+} from "../../services/StudentService.js";
 
 import "../../styles/homeworkDetail.css";
 
 function HomeworkDetail() {
   const { id } = useParams();
+  const { user: authUser } = useAuth();
+  const { showToast } = useUI();
 
   const [task, setTask] = useState(null);
+  const [submission, setSubmission] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [nowMs] = useState(() => Date.now());
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     const fetchTasks = async () => {
       try {
-        const response = await GetTasks();
-        const data = (response.data || []).find(
+        const [tasksRes, subsRes] = await Promise.all([
+          GetTasks(),
+          GetTaskSubmissions(),
+        ]);
+        const data = (tasksRes.data || []).find(
           (item) => item.id === Number(id)
         );
         setTask(data || null);
+
+        if (authUser?.id) {
+          const existingSub = (subsRes.data || []).find(
+            (sub) =>
+              sub.taskId === Number(id) && sub.studentId === authUser.id
+          );
+          setSubmission(existingSub || null);
+        }
       } catch (error) {
         console.error("Error fetching tasks:", error);
       }
     };
 
     fetchTasks();
-  }, [id]);
+  }, [id, authUser]);
+
+  const handleUploadPdf = async () => {
+    setErrorMessage("");
+    setStatusMessage("");
+
+    if (!selectedFile) {
+      setErrorMessage("Please select a PDF file.");
+      return;
+    }
+
+    if (selectedFile.type !== "application/pdf") {
+      setErrorMessage("Only PDF files are allowed.");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("taskId", String(id));
+      formData.append("studentId", String(authUser.id));
+
+      const res = await UploadTaskSubmission(formData, submission?.id || null);
+      setSubmission(res.data);
+      setSelectedFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+      setStatusMessage("Assignment submitted! Your PDF was uploaded successfully.");
+      showToast("Assignment submitted successfully!");
+    } catch (error) {
+      console.error("Error uploading assignment PDF:", error);
+      setErrorMessage(error.message || "Error uploading PDF.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   /* =========================================================
      DERIVED ASSIGNMENT DATA
      ========================================================= */
   const dueDateObj = task?.dueDate ? new Date(task.dueDate) : null;
-  const isOverdue = dueDateObj ? dueDateObj < new Date() : false;
+  const isOverdue = dueDateObj ? dueDateObj.getTime() < nowMs : false;
 
   const getTimeRemaining = () => {
     if (!dueDateObj) return "No deadline";
     const diffDays = Math.ceil(
-      (dueDateObj.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+      (dueDateObj.getTime() - nowMs) / (1000 * 60 * 60 * 24)
     );
     if (diffDays < 0) return `${Math.abs(diffDays)}d overdue`;
     if (diffDays === 0) return "Due today";
@@ -75,13 +138,6 @@ function HomeworkDetail() {
               <span className="homework-detail-kicker">Assignment</span>
               <h2 id="homework-detail-title">{taskModel.title}</h2>
             </div>
-            <span
-              className={`homework-detail-badge ${
-                isOverdue ? "is-overdue" : "is-pending"
-              }`}
-            >
-              {taskModel.status}
-            </span>
           </div>
 
           <div className="homework-detail-meta">
@@ -109,6 +165,44 @@ function HomeworkDetail() {
 
         <div className="homework-detail-section">
           <h3>Your Submission</h3>
+          {submission?.fileUrl && (
+            <p style={{ marginBottom: "10px", fontSize: "0.9rem" }}>
+              Uploaded file:{" "}
+              <a
+                href={
+                  submission.fileUrl.startsWith("http")
+                    ? submission.fileUrl
+                    : `http://localhost:3000${submission.fileUrl}`
+                }
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: "#2563eb", fontWeight: 600 }}
+              >
+                Open PDF
+              </a>
+            </p>
+          )}
+          {statusMessage && (
+            <div
+              style={{
+                padding: "10px 14px",
+                marginBottom: "12px",
+                borderRadius: "10px",
+                backgroundColor: "#dcfce7",
+                border: "1px solid #86efac",
+                color: "#166534",
+                fontSize: "0.9rem",
+                fontWeight: 600,
+              }}
+            >
+              {statusMessage}
+            </div>
+          )}
+          {errorMessage && (
+            <p style={{ color: "#b91c1c", fontSize: "0.88rem", marginBottom: "8px", fontWeight: 600 }}>
+              {errorMessage}
+            </p>
+          )}
           <div className="homework-submission-box">
             <div className="homework-submission-input-group">
               <svg
@@ -128,10 +222,21 @@ function HomeworkDetail() {
                   strokeLinejoin="round"
                 />
               </svg>
-              <input type="file" className="homework-file-input" />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/pdf"
+                className="homework-file-input"
+                onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+              />
             </div>
-            <button type="button" className="homework-submit-btn">
-              Submit Assignment
+            <button
+              type="button"
+              className="homework-submit-btn"
+              disabled={uploading}
+              onClick={handleUploadPdf}
+            >
+              {uploading ? "Uploading..." : "Submit Assignment"}
             </button>
           </div>
         </div>

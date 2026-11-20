@@ -279,7 +279,7 @@ function Dashboard() {
       </div>
 
       {/* ==================== CALENDAR SECTION ==================== */}
-      <Calendar days={days} hours={hours} events={events} />
+      <Calendar days={days} hours={hours} events={events} ShowTime={true} />
     </>
   );
 }

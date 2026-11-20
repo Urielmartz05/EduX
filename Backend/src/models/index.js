@@ -12,6 +12,7 @@ import { StudentSubject, studentSubjectSchema } from "./studentSubject.models.js
 import { TaskSubmission, taskSubmissionSchema } from "./taskSubmission.models.js";
 import { Schedule, scheduleSchema } from "./schedule.models.js";
 import { Announcement, announcementSchema } from "./announcement.models.js";
+import { ThematicBlock, thematicBlockSchema } from "./thematicBlock.models.js";
 
 function setupModels(sequelize) {
     // 1. Inicialización de modelos
@@ -29,6 +30,7 @@ function setupModels(sequelize) {
     TaskSubmission.init(taskSubmissionSchema, TaskSubmission.config(sequelize));
     Schedule.init(scheduleSchema, Schedule.config(sequelize));
     Announcement.init(announcementSchema, Announcement.config(sequelize));
+    ThematicBlock.init(thematicBlockSchema, ThematicBlock.config(sequelize));
     
     // 2. Asociaciones
     Role.associate(sequelize.models);
@@ -45,6 +47,7 @@ function setupModels(sequelize) {
     TaskSubmission.associate(sequelize.models);
     Schedule.associate(sequelize.models);
     Announcement.associate(sequelize.models);
+    ThematicBlock.associate(sequelize.models);
 }
 
 export default setupModels;

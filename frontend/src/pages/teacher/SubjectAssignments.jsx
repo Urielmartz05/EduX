@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaCalendarCheck, FaClock, FaTasks } from "react-icons/fa";
 import { CreateTask, GetSubjects } from "../../services/TeacherService.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
 import "../../styles/subjectDetail.css";
@@ -17,6 +16,8 @@ function TeacherSubjectAssignments() {
     taskName: "",
     description: "",
     dueDate: "",
+    dueTime: "23:59",
+    thematicBlockId: "",
   });
 
   /* =========================================================
@@ -45,17 +46,30 @@ function TeacherSubjectAssignments() {
     if (!taskForm.taskName || !taskForm.dueDate) return;
 
     try {
+      const combinedDueDate = new Date(
+        `${taskForm.dueDate}T${taskForm.dueTime || "23:59"}:00`
+      ).toISOString();
+
       const res = await CreateTask({
         subjectId: Number(id),
         taskName: taskForm.taskName,
         description: taskForm.description,
-        dueDate: taskForm.dueDate,
+        dueDate: combinedDueDate,
+        thematicBlockId: taskForm.thematicBlockId
+          ? Number(taskForm.thematicBlockId)
+          : null,
       });
       setSubject((prev) => ({
         ...prev,
         tasks: [...(prev?.tasks || []), res.data],
       }));
-      setTaskForm({ taskName: "", description: "", dueDate: "" });
+      setTaskForm({
+        taskName: "",
+        description: "",
+        dueDate: "",
+        dueTime: "23:59",
+        thematicBlockId: "",
+      });
     } catch (error) {
       console.error("Error creating task:", error);
     }
@@ -66,8 +80,6 @@ function TeacherSubjectAssignments() {
     ...task,
     isPastDue: task.dueDate ? new Date(task.dueDate) < now : false,
   }));
-  const upcomingCount = assignments.filter((t) => !t.isPastDue).length;
-  const pastDueCount = assignments.length - upcomingCount;
 
   /* =========================================================
      4. RENDER
@@ -128,16 +140,53 @@ function TeacherSubjectAssignments() {
             />
           </div>
 
-          <div className="teacher-form-field">
-            <label>Due Date</label>
-            <input
-              type="date"
-              value={taskForm.dueDate}
-              onChange={(e) =>
-                setTaskForm((prev) => ({ ...prev, dueDate: e.target.value }))
-              }
-              required
-            />
+          <div className="director-form-row">
+            <div className="teacher-form-field" style={{ flex: 1 }}>
+              <label>Due Date</label>
+              <input
+                type="date"
+                value={taskForm.dueDate}
+                onChange={(e) =>
+                  setTaskForm((prev) => ({ ...prev, dueDate: e.target.value }))
+                }
+                required
+              />
+            </div>
+
+            <div className="teacher-form-field" style={{ flex: 1 }}>
+              <label>Due Time</label>
+              <input
+                type="time"
+                value={taskForm.dueTime}
+                onChange={(e) =>
+                  setTaskForm((prev) => ({ ...prev, dueTime: e.target.value }))
+                }
+                required
+              />
+            </div>
+
+            <div className="teacher-form-field" style={{ flex: 1 }}>
+              <label>Thematic Block</label>
+              <select
+                className="director-select"
+                value={taskForm.thematicBlockId}
+                onChange={(e) =>
+                  setTaskForm((prev) => ({
+                    ...prev,
+                    thematicBlockId: e.target.value,
+                  }))
+                }
+              >
+                <option value="">No block assigned</option>
+                {[...(subject?.thematicBlocks || [])]
+                  .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+                  .map((block) => (
+                    <option key={block.id} value={block.id}>
+                      Unit {block.orderIndex}: {block.title}
+                    </option>
+                  ))}
+              </select>
+            </div>
           </div>
 
           <button type="submit" className="subject-open-btn">
@@ -174,10 +223,12 @@ function TeacherSubjectAssignments() {
                     </td>
                     <td className="subject-task-date">
                       {task.dueDate
-                        ? new Date(task.dueDate).toLocaleDateString("en-US", {
+                        ? new Date(task.dueDate).toLocaleString("en-US", {
                             year: "numeric",
                             month: "short",
                             day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
                           })
                         : "No due date"}
                     </td>

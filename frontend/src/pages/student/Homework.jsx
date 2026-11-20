@@ -164,10 +164,6 @@ function Homework() {
                   <td className="homework-task-title">{task.title}</td>
                   <td>
                     <span className="homework-subject-cell">
-                      <span
-                        className="homework-subject-dot"
-                        style={{ backgroundColor: task.color }}
-                      />
                       {task.subject}
                     </span>
                   </td>
@@ -220,7 +216,7 @@ function Homework() {
       <details className="homework-details">
         <summary>Weekly Calendar</summary>
         <div className="homework-calendar-wrapper">
-          <Calendar days={days} hours={hours} events={homework} />
+          <Calendar days={days} hours={hours} events={homework} showTime={false} />
         </div>
       </details>
     </>

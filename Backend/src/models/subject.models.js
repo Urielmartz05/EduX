@@ -40,6 +40,11 @@ class Subject extends Model {
             as: 'announcements',
             foreignKey: 'subjectId',
         });
+
+        this.hasMany(models.ThematicBlock, {
+            as: 'thematicBlocks',
+            foreignKey: 'subjectId',
+        });
     }
 }
 

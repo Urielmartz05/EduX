@@ -1,4 +1,5 @@
 import UsersService from '../service/users.service.js';
+import { generateToken, revokeToken } from '../middlewares/authJwt.js';
 
 const service = new UsersService();
 
@@ -13,12 +14,26 @@ const auth = async(req, res) => {
         if (!response) {
             return res.status(401).json({ message: 'Invalid credentials' });
         }
-        return res.status(200).json({ message: 'Login successful', data: response });
+
+        const token = generateToken(response);
+        return res.status(200).json({ message: 'Login successful', data: response, token });
     } catch (error) {
         return res.status(500).json({ message: error.message || error });
     }
 
 }
+
+const logout = async (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const headerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const token = headerToken || req.body?.token;
+
+    if (token) {
+        revokeToken(token);
+    }
+
+    return res.status(200).json({ message: 'Logged out successfully' });
+};
 
 const create = async (req, res) => {
     try {
@@ -74,6 +89,7 @@ const destroy = async (req, res) => {
 
 export {
     auth,
+    logout,
     create,
     get,
     getById,

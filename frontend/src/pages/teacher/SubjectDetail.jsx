@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaBullhorn, FaTasks, FaUserGraduate } from "react-icons/fa";
+import { FaBullhorn, FaLayerGroup, FaTasks, FaUserGraduate } from "react-icons/fa";
 import {
   GetStudentSubjects,
   GetSubjects,
@@ -79,6 +79,13 @@ function TeacherSubjectDetail() {
       path: `/teacher/subjects/${id}/students`,
       icon: <FaUserGraduate />,
       color: "#8b5cf6",
+    },
+    {
+      title: "Thematic Blocks",
+      description: "Create and organize the thematic units of the course.",
+      path: `/teacher/subjects/${id}/blocks`,
+      icon: <FaLayerGroup />,
+      color: "#f59e0b",
     },
   ];
 

@@ -16,6 +16,11 @@ class Task extends Model {
             foreignKey: 'subjectId',
         });
 
+        this.belongsTo(models.ThematicBlock, {
+            as: 'thematicBlock',
+            foreignKey: 'thematicBlockId',
+        });
+
         this.hasMany(models.TaskSubmission, {
             as: 'submissions',
             foreignKey: 'taskId',
@@ -54,6 +59,17 @@ const taskSchema = {
         type: DataTypes.DATE,
         allowNull: true,
         field: 'due_date',
+    },
+    thematicBlockId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        field: 'thematic_block_id',
+        references: {
+            model: 'thematic_blocks',
+            key: 'id',
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL',
     },
 };
 

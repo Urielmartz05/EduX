@@ -13,13 +13,20 @@ import { studentSubjectRouter } from "./studentSubject.router.js";
 import { taskSubmissionRouter } from "./taskSubmission.router.js";
 import { scheduleRouter } from "./schedule.router.js";
 import { announcementRouter } from "./announcement.router.js";
+import { thematicBlockRouter } from "./thematicBlock.router.js";
+import { verifyToken } from "../middlewares/authJwt.js";
+import { auth, logout } from "../controller/users.controller.js";
 
 function routerApi(app) {
     const router = Router();
     app.use('/api', router);
 
+    router.post('/users/auth', auth);
+    router.post('/users/logout', logout);
+
+    router.use(verifyToken);
+
     router.use('/users', usersRouter);
-    router.use('/users/auth', usersRouter)
     router.use('/directors', directorRouter);
     router.use('/majors', majorRouter);
     router.use('/roles', roleRouter);
@@ -33,6 +40,7 @@ function routerApi(app) {
     router.use('/task-submissions', taskSubmissionRouter);
     router.use('/schedules', scheduleRouter);
     router.use('/announcements', announcementRouter);
+    router.use('/thematic-blocks', thematicBlockRouter);
 }
 
 

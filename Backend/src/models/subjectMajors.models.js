@@ -51,6 +51,12 @@ const subjectMajorSchema = {
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE',
     },
+    semester: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 1,
+        field: 'semester',
+    },
 };
 
 export { SubjectMajor, subjectMajorSchema };

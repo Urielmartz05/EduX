@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { create, get, getById, update, destroy } from '../controller/taskSubmission.controller.js';
+import { handlePdfUpload } from '../middlewares/uploadPdf.js';
 
 const router = Router();
 
@@ -9,10 +10,10 @@ router
     .get('/', get)
     // Obtener una entrega de tarea por su ID (incluye: task, student)
     .get('/:id', getById)
-    // Registrar una nueva entrega de tarea (taskId, studentId, status, fileUrl, submittedAt, grade)
-    .post('/', create)
-    // Actualizar una entrega (estado, archivo o calificación) por su ID
-    .put('/:id', update)
+    // Registrar una nueva entrega de tarea (soporta PDF via multipart/form-data)
+    .post('/', handlePdfUpload, create)
+    // Actualizar una entrega (estado, archivo PDF o calificación) por su ID
+    .put('/:id', handlePdfUpload, update)
     // Eliminar una entrega de tarea por su ID (devuelve { id })
     .delete('/:id', destroy);
 

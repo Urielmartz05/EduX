@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import {
-  FaBook,
-  FaCalendarAlt,
-  FaExternalLinkAlt,
-  FaUserGraduate,
-} from "react-icons/fa";
+import { FaExternalLinkAlt } from "react-icons/fa";
 import {
   GetStudents,
   GetTaskSubmissions,
@@ -195,7 +190,11 @@ function TeacherHomeworkDetail() {
 
                   {submission.fileUrl && (
                     <a
-                      href={submission.fileUrl}
+                      href={
+                        submission.fileUrl.startsWith("http")
+                          ? submission.fileUrl
+                          : `http://localhost:3000${submission.fileUrl}`
+                      }
                       target="_blank"
                       rel="noreferrer"
                       className="teacher-file-link"

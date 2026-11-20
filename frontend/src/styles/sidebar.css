@@ -114,3 +114,20 @@ aside:hover .user-data p {
     flex-shrink: 0;
     transition: color 0.2s ease;
 }
+
+
+@media (max-width: 768px) {
+    aside {
+        transform: translateX(-100%);
+        width: 260px;
+        transition: transform 0.25s ease;
+    }
+
+    .main-layout.sidebar-open aside {
+        transform: translateX(0);
+    }
+
+    .main-layout.sidebar-open .user-data p {
+        opacity: 1;
+    }
+}

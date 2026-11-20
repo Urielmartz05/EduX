@@ -1,0 +1,157 @@
+/* =========================================================
+   CALENDAR & EVENTS SECTION
+   ========================================================= */
+.calendar {
+    width: 100%;
+    padding: 24px;
+    background-color: white;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.calendar-header h2 {
+    font-size: 1.5rem;
+    color: rgb(23, 23, 40);
+    margin-bottom: 12px;
+}
+
+.calendar-header hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+}
+
+.calendar-content{
+    width: 100%;
+    flex: 1;
+    
+    display: grid;
+    grid-template-columns: 100px repeat(5, 1fr);
+    grid-template-rows: 48px;
+    grid-auto-rows: minmax(72px, 1fr);
+    gap: 1px;
+    background-color: #e2e8f0;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.calendar-day{
+    grid-row: 1;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: rgb(23, 23, 40);
+}
+
+.calendar-hour{
+    grid-column: 1;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #64748b;
+    padding: 4px;
+}
+
+.calendar-event{
+    border-radius: 5px;
+    margin: 5px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+
+
+.calendar-event-content{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.calendar-event-title{
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.calendar-event-meta{
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: #475569;
+}
+
+.calendar-event-subject{
+    font-size: small;
+}
+
+
+.calendar-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.calendar-header-top h2 {
+    margin-bottom: 0;
+}
+
+.calendar-semester-filter {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    background-color: #f1f5f9;
+    padding: 4px;
+    border-radius: 10px;
+    gap: 4px;
+}
+
+.calendar-semester-filter button {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.calendar-semester-filter button:hover {
+    color: rgb(23, 23, 40);
+}
+
+.calendar-semester-filter button.is-active {
+    background-color: #ffffff;
+    color: rgb(23, 23, 40);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+
+
+@media (max-width: 900px) {
+    .calendar {
+        overflow-x: auto;
+    }
+
+    .calendar-content {
+        min-width: 680px;
+    }
+}

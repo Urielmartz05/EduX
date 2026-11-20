@@ -65,3 +65,94 @@ header {
     background-color: rgba(255, 255, 255, 0.16);
     color: #ffffff;
 }
+
+
+.header-logout-btn {
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.header-logout-btn:hover {
+    background-color: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fecaca;
+}
+
+
+.header-menu-btn {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .header-menu-btn {
+        display: inline-flex;
+        margin-right: 12px;
+    }
+}
+
+.header-notifications-wrap {
+    position: relative;
+}
+
+.header-notifications-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 320px;
+    max-width: 90vw;
+    background-color: #ffffff;
+    color: rgb(23, 23, 40);
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 40;
+}
+
+.header-notifications-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.header-notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.header-notification-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.header-notification-item strong {
+    font-size: 0.85rem;
+}
+
+.header-notification-item p {
+    font-size: 0.8rem;
+    color: #64748b;
+}

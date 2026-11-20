@@ -1,24 +1,48 @@
+import bcrypt from 'bcryptjs';
 import sequelize from '../../libs/sequelize.js';
 
 const { models } = sequelize;
+const BCRYPT_PREFIX = /^\$2[aby]\$/;
 
 class UsersService {
     constructor() {}
 
     async create(data) {
-        const res = await models.Users.create(data);
+        const payload = { ...data };
+        if (payload.password) {
+            payload.password = await bcrypt.hash(payload.password, 10);
+        }
+        const res = await models.Users.create(payload);
         return res;
     }
 
-    async auth(data){
-        const res = await models.Users.findOne({
+    async auth(data) {
+        const user = await models.Users.findOne({
             where: {
                 email: data.email,
-                password: data.password,
             },
             include: ['role'],
         });
-        return res;
+
+        if (!user) {
+            return null;
+        }
+
+        const isHashed = BCRYPT_PREFIX.test(user.password || '');
+        const isMatch = isHashed
+            ? await bcrypt.compare(data.password, user.password)
+            : data.password === user.password;
+
+        if (!isMatch) {
+            return null;
+        }
+
+        if (!isHashed && data.password) {
+            const hashedPassword = await bcrypt.hash(data.password, 10);
+            await user.update({ password: hashedPassword });
+        }
+
+        return user;
     }
 
     async findAll() {
@@ -40,7 +64,13 @@ class UsersService {
 
     async update(id, data) {
         const user = await this.findOne(id);
-        const res = await user.update(data);
+        const payload = { ...data };
+        if (payload.password) {
+            payload.password = await bcrypt.hash(payload.password, 10);
+        } else {
+            delete payload.password;
+        }
+        const res = await user.update(payload);
         return res;
     }
 

@@ -53,18 +53,6 @@
     flex-shrink: 0;
 }
 
-.homework-detail-badge.is-overdue {
-    background-color: rgba(239, 68, 68, 0.16);
-    color: #fca5a5;
-    border: 1px solid rgba(248, 113, 113, 0.4);
-}
-
-.homework-detail-badge.is-pending {
-    background-color: rgba(245, 158, 11, 0.16);
-    color: #fcd34d;
-    border: 1px solid rgba(251, 191, 36, 0.4);
-}
-
 .homework-detail-meta {
     display: flex;
     flex-wrap: wrap;
@@ -146,6 +134,16 @@
 .homework-file-input {
     font-size: 0.9rem;
     color: #475569;
+    
+}
+
+.homework-file-input::file-selector-button {
+    background-color: rgb(23, 23, 40);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: bold;
 }
 
 .homework-submit-btn {

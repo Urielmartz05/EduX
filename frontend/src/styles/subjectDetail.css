@@ -537,3 +537,230 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================================
+   DIRECTOR SUBJECT DETAIL CONTROLS
+   ========================================================= */
+.director-banner-subtitle {
+    color: #cbd5e1;
+    font-size: 0.98rem;
+}
+
+.director-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+}
+
+.director-color-input {
+    width: 54px !important;
+    height: 40px;
+    padding: 3px !important;
+    cursor: pointer;
+}
+
+.director-inline-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.director-select {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    color: rgb(23, 23, 40);
+    font-size: 0.9rem;
+    font-weight: 500;
+    min-width: 180px;
+    outline: none;
+}
+
+.director-select:focus {
+    border-color: #3b82f6;
+    background-color: #ffffff;
+}
+
+.director-danger-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+    background-color: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.director-danger-btn:hover {
+    background-color: #fee2e2;
+}
+
+
+/* =========================================================
+   THEMATIC BLOCKS / COURSE SYLLABUS
+   ========================================================= */
+.blocks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.block-item-card {
+    padding: 16px 18px;
+    border-radius: 12px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.block-item-card:hover {
+    background-color: #ffffff;
+    border-color: #cbd5e1;
+    box-shadow: 0px 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.block-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.block-item-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.block-unit-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background-color: rgb(23, 23, 40);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.block-item-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: rgb(23, 23, 40);
+}
+
+.block-item-description {
+    font-size: 0.9rem;
+    color: #475569;
+    line-height: 1.55;
+    padding-left: 2px;
+}
+
+.block-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.block-secondary-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #334155;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.block-secondary-btn:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+
+/* =========================================================
+   ADMIN / DIRECTOR 2-COLUMN WORKSPACE GRID
+   ========================================================= */
+.director-subject-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.director-subject-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.director-inline-bar .director-select {
+    flex: 1;
+}
+
+@media (max-width: 960px) {
+    .director-subject-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================================================
+   REUSABLE UTILITY CLASSES (REPLACING INLINE STYLES)
+   ========================================================= */
+.director-input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    color: rgb(23, 23, 40);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.director-input:focus {
+    border-color: #3b82f6;
+    background-color: #ffffff;
+}
+
+.director-field-grow {
+    flex: 1;
+    min-width: 180px;
+}
+
+.director-inline-end {
+    justify-content: flex-end;
+}
+
+.director-card-desc {
+    font-size: 0.9rem;
+    color: #64748b;
+    line-height: 1.45;
+}
+
+.director-profile-box {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+}

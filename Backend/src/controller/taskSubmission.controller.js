@@ -8,7 +8,19 @@ const create = async (req, res) => {
             return res.status(400).json({ message: 'uncompleted data' });
         }
 
-        const response = await service.create(req.body);
+        const payload = {
+            ...req.body,
+            taskId: Number(req.body.taskId),
+            studentId: Number(req.body.studentId),
+        };
+
+        if (req.file) {
+            payload.fileUrl = `/pdfs/${req.file.filename}`;
+            payload.status = true;
+            payload.submittedAt = new Date();
+        }
+
+        const response = await service.create(payload);
         return res.status(201).json({ message: 'TaskSubmission created successfully', data: response });
     } catch (error) {
         return res.status(500).json({ message: error.message || error });
@@ -36,7 +48,15 @@ const getById = async (req, res) => {
 
 const update = async (req, res) => {
     try {
-        const response = await service.update(req.params.id, req.body);
+        const payload = { ...req.body };
+
+        if (req.file) {
+            payload.fileUrl = `/pdfs/${req.file.filename}`;
+            payload.status = true;
+            payload.submittedAt = new Date();
+        }
+
+        const response = await service.update(req.params.id, payload);
         return res.status(200).json({ message: 'TaskSubmission data updated successfully', data: response });
     } catch (error) {
         const statusCode = error.message?.includes('not found') ? 404 : 500;

@@ -12,14 +12,34 @@ class SubjectService {
 
     async findAll() {
         const res = await models.Subject.findAll({
-            include: ['tasks', 'subjectMajors', 'teacherSubjects', 'schedules', 'announcements'],
+            include: [
+                'tasks',
+                'subjectMajors',
+                {
+                    association: 'teacherSubjects',
+                    include: [{ association: 'teacher', include: ['user'] }],
+                },
+                'schedules',
+                'announcements',
+                'thematicBlocks',
+            ],
         });
         return res;
     }
 
     async findOne(id) {
         const res = await models.Subject.findByPk(id, {
-            include: ['tasks', 'subjectMajors', 'teacherSubjects', 'schedules', 'announcements'],
+            include: [
+                'tasks',
+                'subjectMajors',
+                {
+                    association: 'teacherSubjects',
+                    include: [{ association: 'teacher', include: ['user'] }],
+                },
+                'schedules',
+                'announcements',
+                'thematicBlocks',
+            ],
         });
         if (!res) {
             throw new Error('Subject not found');

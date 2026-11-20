@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { auth, create, get, getById, update, destroy } from '../controller/users.controller.js';
+import { auth, logout, create, get, getById, update, destroy } from '../controller/users.controller.js';
 
 const router = Router();
 
@@ -13,6 +13,8 @@ router
     .post('/', create)
     // Iniciar sesión con email y password (incluye: role; devuelve 401 si no coincide)
     .post('/auth', auth)
+    // Cerrar sesión e invalidar el JWT
+    .post('/logout', logout)
     // Actualizar un usuario por su ID
     .put('/:id', update)
     // Eliminar un usuario por su ID (devuelve { id })

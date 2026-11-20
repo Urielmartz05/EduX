@@ -120,6 +120,46 @@ function SubjectDetail() {
         <div className="subject-info-card">
           <h3>About This Course</h3>
           <p className="subject-description">{subjectData.description}</p>
+          {(subject?.teacherSubjects || []).length > 0 && (
+            <div
+              style={{
+                marginTop: "6px",
+                paddingTop: "12px",
+                borderTop: "1px solid #f1f5f9",
+                display: "flex",
+                flexDirection: "column",
+                gap: "10px",
+              }}
+            >
+              <strong style={{ fontSize: "0.85rem", color: "#64748b" }}>
+                Teacher
+              </strong>
+              {(subject.teacherSubjects || []).map((ts) => {
+                const teacherUser = ts.teacher?.user;
+                const fullName = teacherUser
+                  ? `${teacherUser.firstName} ${teacherUser.lastName}`
+                  : `Teacher #${ts.teacherId}`;
+                const initials =
+                  `${teacherUser?.firstName?.[0] || ""}${
+                    teacherUser?.lastName?.[0] || ""
+                  }`.toUpperCase() || "T";
+
+                return (
+                  <div key={ts.id} className="teacher-student-cell">
+                    <span className="teacher-student-avatar">{initials}</span>
+                    <div>
+                      <div className="subject-task-title">{fullName}</div>
+                      {teacherUser?.email && (
+                        <div className="teacher-student-meta">
+                          {teacherUser.email}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="subject-info-card">
@@ -136,6 +176,89 @@ function SubjectDetail() {
           </div>
         </div>
       </div>
+
+      {/* ==================== THEMATIC BLOCKS ==================== */}
+      {(subject?.thematicBlocks || []).length > 0 && (
+        <div className="subject-info-card">
+          <div className="teacher-section-header">
+            <h3>Thematic Blocks</h3>
+            <span className="teacher-section-badge">
+              {subject.thematicBlocks.length}{" "}
+              {subject.thematicBlocks.length === 1 ? "unit" : "units"}
+            </span>
+          </div>
+          <div className="blocks-list">
+            {[...(subject.thematicBlocks || [])]
+              .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+              .map((block) => (
+                <div key={block.id} className="block-item-card">
+                  <div className="block-item-header">
+                    <div className="block-item-title-group">
+                      <span
+                        className="block-unit-badge"
+                        style={
+                          subjectData.color
+                            ? { backgroundColor: subjectData.color }
+                            : undefined
+                        }
+                      >
+                        Unit {block.orderIndex}
+                      </span>
+                      <span className="block-item-title">{block.title}</span>
+                    </div>
+                  </div>
+                  {block.description && (
+                    <p className="block-item-description">
+                      {block.description}
+                    </p>
+                  )}
+                  {(subject.tasks || []).filter(
+                    (t) => t.thematicBlockId === block.id
+                  ).length > 0 && (
+                    <div
+                      style={{
+                        marginTop: "6px",
+                        paddingTop: "8px",
+                        borderTop: "1px solid #e2e8f0",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "6px",
+                      }}
+                    >
+                      {(subject.tasks || [])
+                        .filter((t) => t.thematicBlockId === block.id)
+                        .map((task) => (
+                          <div
+                            key={task.id}
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              fontSize: "0.86rem",
+                              padding: "6px 10px",
+                              borderRadius: "8px",
+                              backgroundColor: "#ffffff",
+                              border: "1px solid #e2e8f0",
+                            }}
+                          >
+                            <strong>{task.taskName}</strong>
+                            <span style={{ color: "#64748b" }}>
+                              {task.dueDate
+                                ? new Date(task.dueDate).toLocaleDateString(
+                                    "en-US",
+                                    { month: "short", day: "numeric" }
+                                  )
+                                : "No due date"}
+                            </span>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
 
       {/* ==================== SUBJECT ASSIGNMENTS TABLE ==================== */}
       <div className="subject-assignments-section">

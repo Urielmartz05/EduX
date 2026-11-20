@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { FaChartLine, FaCheckCircle, FaUserGraduate } from "react-icons/fa";
 import {
   GetStudentSubjects,
   GetStudents,
@@ -98,19 +97,6 @@ function TeacherSubjectStudents() {
       setSavingId(null);
     }
   };
-
-  const gradedFinal = enrollments.filter(
-    (e) => e.finalGrade !== null && e.finalGrade !== undefined
-  );
-  const classAverage = gradedFinal.length
-    ? (
-        gradedFinal.reduce((acc, e) => acc + Number(e.finalGrade), 0) /
-        gradedFinal.length
-      ).toFixed(1)
-    : "-";
-  const passingCount = gradedFinal.filter(
-    (e) => Number(e.finalGrade) >= 70
-  ).length;
 
   /* =========================================================
      4. RENDER

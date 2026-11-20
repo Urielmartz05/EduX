@@ -1,16 +1,32 @@
 import "../styles/logIn.css";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useState } from "react";
+
+function getDashboardPath(roleName) {
+  if (roleName === "teacher") return "/teacher/dashboard";
+  if (roleName === "director") return "/director/dashboard";
+  if (roleName === "admin") return "/admin/dashboard";
+  return "/dashboard";
+}
 
 function LogIn() {
 
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { user, token, login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  if (user && token && localStorage.getItem("token")) {
+    return (
+      <Navigate
+        to={getDashboardPath(user?.role?.role?.toLowerCase())}
+        replace
+      />
+    );
+  }
 
   async function loginUser(event) {
     event.preventDefault();
@@ -20,15 +36,11 @@ function LogIn() {
     try {
       const loggedUser = await login(email, password);
       const roleName = loggedUser?.role?.role?.toLowerCase();
-      if (roleName === "teacher") {
-        navigate("/teacher/dashboard");
-      } else {
-        navigate("/dashboard");
-      }
+      navigate(getDashboardPath(roleName), { replace: true });
     }
     catch (err) {
       console.error("Login failed:", err);
-      setError(err.message || "Error al iniciar sesión");
+      setError(err.message || "Sign in failed");
     } finally {
       setLoading(false);
     }

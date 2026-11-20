@@ -93,3 +93,33 @@ export async function UpdateTaskSubmission(id, body) {
 
     return response;
 }
+
+
+export async function CreateThematicBlock(body) {
+
+    const response = await apiFetch('/thematic-blocks', {
+        method: 'POST',
+        body: JSON.stringify(body)
+    });
+
+    return response;
+}
+
+export async function UpdateThematicBlock(id, body) {
+
+    const response = await apiFetch(`/thematic-blocks/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(body)
+    });
+
+    return response;
+}
+
+export async function DeleteThematicBlock(id) {
+
+    const response = await apiFetch(`/thematic-blocks/${id}`, {
+        method: 'DELETE'
+    });
+
+    return response;
+}
