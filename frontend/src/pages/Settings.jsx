@@ -109,25 +109,6 @@ function Settings() {
         </form>
 
         <form className="settings-card" onSubmit={handleUpdatePassword}>
-          <h3>Preferences</h3>
-          <div className="settings-option-row">
-            <div>
-              <strong>Email Notifications</strong>
-              <p>Receive reminders for upcoming due dates.</p>
-            </div>
-            <input type="checkbox" defaultChecked />
-          </div>
-
-          <div className="settings-option-row">
-            <div>
-              <strong>Course Announcements</strong>
-              <p>Get notified when a teacher posts an update.</p>
-            </div>
-            <input type="checkbox" defaultChecked />
-          </div>
-
-          <div className="settings-divider" />
-
           <h3>Security</h3>
           <div className="settings-form-group">
             <label htmlFor="settings-password">New Password</label>
