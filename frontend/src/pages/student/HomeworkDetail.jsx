@@ -8,6 +8,7 @@ import {
   GetTasks,
   UploadTaskSubmission,
 } from "../../services/StudentService.js";
+import { API_BASE_URL } from "../../services/api.js";
 
 import "../../styles/homeworkDetail.css";
 
@@ -172,7 +173,7 @@ function HomeworkDetail() {
                 href={
                   submission.fileUrl.startsWith("http")
                     ? submission.fileUrl
-                    : `http://localhost:3000${submission.fileUrl}`
+                    : `${API_BASE_URL}${submission.fileUrl}`
                 }
                 target="_blank"
                 rel="noreferrer"

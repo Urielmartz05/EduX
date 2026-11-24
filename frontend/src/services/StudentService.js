@@ -1,4 +1,4 @@
-import { apiFetch } from "./api";
+import { apiFetch, API_URL } from "./api";
 
 
 export async function GetStudentData(id) {
@@ -43,8 +43,8 @@ export async function GetTaskSubmissions() {
 export async function UploadTaskSubmission(formData, submissionId = null) {
     const token = localStorage.getItem('token');
     const endpoint = submissionId
-        ? `http://localhost:3000/api/task-submissions/${submissionId}`
-        : 'http://localhost:3000/api/task-submissions';
+        ? `${API_URL}/task-submissions/${submissionId}`
+        : `${API_URL}/task-submissions`;
 
     const response = await fetch(endpoint, {
         method: submissionId ? 'PUT' : 'POST',

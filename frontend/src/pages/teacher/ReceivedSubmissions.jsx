@@ -88,7 +88,7 @@ function TeacherReceivedSubmissions() {
     };
 
     fetchSubmissions();
-  }, [teacherData]);
+  }, [teacherData, initialSubjectId, initialTaskId]);
 
   /* =========================================================
      3. DERIVED DATA
