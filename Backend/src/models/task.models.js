@@ -71,6 +71,11 @@ const taskSchema = {
         onUpdate: 'CASCADE',
         onDelete: 'SET NULL',
     },
+    fileUrl: {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+        field: 'file_url',
+    },
 };
 
 export { Task, taskSchema };

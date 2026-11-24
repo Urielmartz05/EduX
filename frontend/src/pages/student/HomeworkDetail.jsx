@@ -160,6 +160,23 @@ function HomeworkDetail() {
         <div className="homework-detail-section">
           <h3>Description</h3>
           <p>{taskModel.description}</p>
+          {task?.fileUrl && (
+            <p style={{ marginTop: "8px", fontSize: "0.9rem" }}>
+              Attachment:{" "}
+              <a
+                href={
+                  task.fileUrl.startsWith("http")
+                    ? task.fileUrl
+                    : `${API_BASE_URL}${task.fileUrl}`
+                }
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: "#2563eb", fontWeight: 600 }}
+              >
+                Open Assignment PDF
+              </a>
+            </p>
+          )}
         </div>
 
         <div className="homework-detail-divider" />

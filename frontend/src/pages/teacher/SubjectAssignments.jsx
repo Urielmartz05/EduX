@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useUI } from "../../context/UIContext.jsx";
 import { CreateTask, GetSubjects } from "../../services/TeacherService.js";
+import { API_BASE_URL } from "../../services/api.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
 import "../../styles/subjectDetail.css";
 
@@ -10,8 +12,11 @@ function TeacherSubjectAssignments() {
      ========================================================= */
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showToast } = useUI();
+  const fileInputRef = useRef(null);
 
   const [subject, setSubject] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
   const [taskForm, setTaskForm] = useState({
     taskName: "",
     description: "",
@@ -50,15 +55,19 @@ function TeacherSubjectAssignments() {
         `${taskForm.dueDate}T${taskForm.dueTime || "23:59"}:00`
       ).toISOString();
 
-      const res = await CreateTask({
-        subjectId: Number(id),
-        taskName: taskForm.taskName,
-        description: taskForm.description,
-        dueDate: combinedDueDate,
-        thematicBlockId: taskForm.thematicBlockId
-          ? Number(taskForm.thematicBlockId)
-          : null,
-      });
+      const formData = new FormData();
+      formData.append("subjectId", String(id));
+      formData.append("taskName", taskForm.taskName);
+      formData.append("description", taskForm.description);
+      formData.append("dueDate", combinedDueDate);
+      if (taskForm.thematicBlockId) {
+        formData.append("thematicBlockId", String(taskForm.thematicBlockId));
+      }
+      if (selectedFile) {
+        formData.append("file", selectedFile);
+      }
+
+      const res = await CreateTask(formData);
       setSubject((prev) => ({
         ...prev,
         tasks: [...(prev?.tasks || []), res.data],
@@ -70,8 +79,14 @@ function TeacherSubjectAssignments() {
         dueTime: "23:59",
         thematicBlockId: "",
       });
+      setSelectedFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+      showToast("Assignment created successfully.");
     } catch (error) {
       console.error("Error creating task:", error);
+      showToast(error.message || "Error creating assignment.", "error");
     }
   };
 
@@ -189,6 +204,16 @@ function TeacherSubjectAssignments() {
             </div>
           </div>
 
+          <div className="teacher-form-field">
+            <label>Attachment (PDF, optional)</label>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+            />
+          </div>
+
           <button type="submit" className="subject-open-btn">
             Create Assignment
           </button>
@@ -218,6 +243,22 @@ function TeacherSubjectAssignments() {
                       {task.description && (
                         <div className="teacher-student-meta">
                           {task.description}
+                        </div>
+                      )}
+                      {task.fileUrl && (
+                        <div className="teacher-student-meta">
+                          <a
+                            href={
+                              task.fileUrl.startsWith("http")
+                                ? task.fileUrl
+                                : `${API_BASE_URL}${task.fileUrl}`
+                            }
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ color: "#2563eb", fontWeight: 600 }}
+                          >
+                            Open PDF
+                          </a>
                         </div>
                       )}
                     </td>

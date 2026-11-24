@@ -1,4 +1,4 @@
-import { apiFetch } from "./api";
+import { apiFetch, API_URL } from "./api";
 
 export async function GetTeacherData(id) {
 
@@ -56,6 +56,19 @@ export async function GetTasks() {
 }
 
 export async function CreateTask(body) {
+    if (body instanceof FormData) {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_URL}/tasks`, {
+            method: 'POST',
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            body,
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || 'Error creating task');
+        }
+        return data;
+    }
 
     const response = await apiFetch('/tasks', {
         method: 'POST',
