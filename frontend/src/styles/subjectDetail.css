@@ -1118,3 +1118,25 @@
         width: 100%;
     }
 }
+
+.block-task-link {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: rgb(23, 23, 40);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.block-task-link:hover {
+    border-color: #2563eb;
+    background-color: #f8fafc;
+    transform: translateY(-1px);
+}

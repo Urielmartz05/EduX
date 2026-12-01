@@ -296,18 +296,11 @@ function SubjectDetail() {
                       {(subject.tasks || [])
                         .filter((t) => t.thematicBlockId === block.id)
                         .map((task) => (
-                          <div
+                          <button
                             key={task.id}
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              fontSize: "0.86rem",
-                              padding: "6px 10px",
-                              borderRadius: "8px",
-                              backgroundColor: "#ffffff",
-                              border: "1px solid #e2e8f0",
-                            }}
+                            type="button"
+                            className="block-task-link"
+                            onClick={() => navigate(`/homework/${task.id}`)}
                           >
                             <strong>{task.taskName}</strong>
                             <span style={{ color: "#64748b" }}>
@@ -318,7 +311,7 @@ function SubjectDetail() {
                                   )
                                 : "No due date"}
                             </span>
-                          </div>
+                          </button>
                         ))}
                     </div>
                   )}

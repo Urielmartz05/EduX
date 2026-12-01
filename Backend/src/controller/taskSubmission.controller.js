@@ -8,10 +8,27 @@ const create = async (req, res) => {
             return res.status(400).json({ message: 'uncompleted data' });
         }
 
+        const taskId = Number(req.body.taskId);
+        const studentId = Number(req.body.studentId);
+
+        const allSubmissions = await service.findAll();
+        const existingGraded = allSubmissions.find(
+            (sub) =>
+                sub.taskId === taskId &&
+                sub.studentId === studentId &&
+                sub.grade !== null &&
+                sub.grade !== undefined
+        );
+        if (existingGraded) {
+            return res.status(403).json({
+                message: 'This assignment has already been graded and cannot be modified.',
+            });
+        }
+
         const payload = {
             ...req.body,
-            taskId: Number(req.body.taskId),
-            studentId: Number(req.body.studentId),
+            taskId,
+            studentId,
         };
 
         if (req.file) {
@@ -51,6 +68,12 @@ const update = async (req, res) => {
         const payload = { ...req.body };
 
         if (req.file) {
+            const existing = await service.findOne(req.params.id);
+            if (existing.grade !== null && existing.grade !== undefined) {
+                return res.status(403).json({
+                    message: 'This assignment has already been graded and cannot be modified.',
+                });
+            }
             payload.fileUrl = `/pdfs/${req.file.filename}`;
             payload.status = true;
             payload.submittedAt = new Date();

@@ -7,6 +7,7 @@ import {
   FaCommentDots,
   FaExternalLinkAlt,
   FaFilePdf,
+  FaLock,
 } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
@@ -64,9 +65,19 @@ function HomeworkDetail() {
     fetchTasks();
   }, [id, authUser]);
 
+  const isGraded =
+    submission?.grade !== null && submission?.grade !== undefined;
+
   const handleUploadPdf = async () => {
     setErrorMessage("");
     setStatusMessage("");
+
+    if (isGraded) {
+      setErrorMessage(
+        "This assignment has already been graded and cannot be modified."
+      );
+      return;
+    }
 
     if (!selectedFile) {
       setErrorMessage("Please select a PDF file.");
@@ -272,42 +283,52 @@ function HomeworkDetail() {
           {errorMessage && (
             <div className="hw-alert is-error">{errorMessage}</div>
           )}
-          <div className="homework-submission-box">
-            <div className="homework-submission-input-group">
-              <svg
-                width="36"
-                height="36"
-                viewBox="0 0 36 36"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <rect width="36" height="36" rx="10" fill="#e2e8f0" />
-                <path
-                  d="M18 24V13M18 13L13.5 17.5M18 13L22.5 17.5"
-                  stroke="#1e293b"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/pdf"
-                className="homework-file-input"
-                onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              />
+          {isGraded ? (
+            <div className="hw-locked-notice">
+              <FaLock />
+              <span>
+                This assignment has already been graded and can no longer be
+                modified.
+              </span>
             </div>
-            <button
-              type="button"
-              className="homework-submit-btn"
-              disabled={uploading}
-              onClick={handleUploadPdf}
-            >
-              {uploading ? "Uploading..." : "Submit Assignment"}
-            </button>
-          </div>
+          ) : (
+            <div className="homework-submission-box">
+              <div className="homework-submission-input-group">
+                <svg
+                  width="36"
+                  height="36"
+                  viewBox="0 0 36 36"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <rect width="36" height="36" rx="10" fill="#e2e8f0" />
+                  <path
+                    d="M18 24V13M18 13L13.5 17.5M18 13L22.5 17.5"
+                    stroke="#1e293b"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/pdf"
+                  className="homework-file-input"
+                  onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                />
+              </div>
+              <button
+                type="button"
+                className="homework-submit-btn"
+                disabled={uploading}
+                onClick={handleUploadPdf}
+              >
+                {uploading ? "Uploading..." : "Submit Assignment"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
       )}

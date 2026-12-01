@@ -50,6 +50,11 @@ const thematicBlockSchema = {
         allowNull: true,
         field: 'description',
     },
+    content: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        field: 'content',
+    },
     orderIndex: {
         type: DataTypes.INTEGER,
         allowNull: false,

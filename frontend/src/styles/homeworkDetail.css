@@ -440,3 +440,21 @@
     border: 1px solid #fca5a5;
     color: #991b1b;
 }
+
+.hw-locked-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    background-color: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.hw-locked-notice svg {
+    color: #475569;
+    flex-shrink: 0;
+}
