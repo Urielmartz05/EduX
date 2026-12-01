@@ -145,10 +145,10 @@ function Calendar({
               const finish = event.finishTime ? event.finishTime.slice(0, 5) : "";
               const timeRange =
                 start && finish ? `${start} - ${finish}` : event.subject || "";
-              const startRow = resolveRow(event.startTime, 2);
-              const finishRow = Math.max(
-                startRow + 1,
-                resolveRow(event.finishTime, startRow + 1)
+              const startRow = Math.min(10, resolveRow(event.startTime, 2));
+              const finishRow = Math.min(
+                11,
+                Math.max(startRow + 1, resolveRow(event.finishTime, startRow + 1))
               );
 
               return (

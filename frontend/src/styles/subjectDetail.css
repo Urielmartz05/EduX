@@ -1140,3 +1140,13 @@
     background-color: #f8fafc;
     transform: translateY(-1px);
 }
+
+.subject-task-status.is-graded {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.subject-task-status.is-submitted {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}

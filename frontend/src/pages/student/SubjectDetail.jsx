@@ -343,12 +343,18 @@ function SubjectDetail() {
                   );
                   const taskStatus =
                     submission?.grade != null
-                      ? "Graded"
+                      ? `Graded (${submission.grade})`
                       : submission?.status
                       ? "Submitted"
                       : task.dueDate && new Date(task.dueDate) < new Date()
                       ? "Overdue"
                       : "Pending";
+                  const statusTone =
+                    submission?.grade != null
+                      ? "is-graded"
+                      : submission?.status
+                      ? "is-submitted"
+                      : "is-pending";
 
                   return (
                     <tr key={task.id ?? index}>
@@ -363,7 +369,7 @@ function SubjectDetail() {
                           : "No due date"}
                       </td>
                       <td>
-                        <span className="subject-task-status">
+                        <span className={`subject-task-status ${statusTone}`}>
                           {taskStatus}
                         </span>
                       </td>
