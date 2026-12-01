@@ -1,7 +1,15 @@
 import "../styles/landing.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaArrowRight } from "react-icons/fa";
+import {
+  FaArrowRight,
+  FaBook,
+  FaCalendarAlt,
+  FaClipboardCheck,
+  FaFileCsv,
+  FaTasks,
+  FaUsers,
+} from "react-icons/fa";
 import { useAuth } from "../context/AuthContext.jsx";
 
 function getDashboardPath(roleName) {
@@ -11,193 +19,166 @@ function getDashboardPath(roleName) {
   return "/dashboard";
 }
 
-const ROLE_VIEWS = {
+const ROLE_DEMOS = {
   student: {
     label: "Student",
-    route: "/subjects/database-systems",
-    heading: "Classes, tasks, and attendance in one view.",
-    description:
-      "Students open each enrolled subject to follow thematic units, upload assignments, read teacher feedback, and track their attendance rate.",
-    highlights: [
-      "Submit coursework files before due dates",
-      "Read numeric grades with written teacher feedback",
-      "Export personal grade sheet to CSV anytime",
+    route: "/subjects",
+    userInitials: "AM",
+    userName: "Andrea Morales",
+    userRole: "Student · Sem 4",
+    nav: [
+      { label: "Dashboard", icon: <FaCalendarAlt /> },
+      { label: "Subjects", icon: <FaBook />, current: true },
+      { label: "Homework", icon: <FaTasks /> },
     ],
-    tableTitle: "Enrolled Subjects & Status",
-    tableMeta: "Semester 4",
-    columns: ["Subject", "Attendance", "Latest Task"],
+    title: "My Subjects & Progress",
+    subtitle: "Enrolled courses, attendance percentage, and latest graded work.",
+    pill: "Export Grades CSV",
+    columns: ["Subject", "Attendance", "Latest Status"],
     rows: [
       {
         col1: "Database Systems",
-        sub1: "Unit 3 · Normalization",
+        sub: "Unit 3 · Normalization",
         col2: "95% (19/20)",
-        tag: "Graded · 96",
-        tagType: "ok",
+        status: "Graded · 96",
+        tone: "green",
       },
       {
         col1: "Software Engineering",
-        sub1: "Unit 2 · Architecture",
+        sub: "Unit 2 · System Architecture",
         col2: "90% (18/20)",
-        tag: "Submitted",
-        tagType: "info",
+        status: "Submitted",
+        tone: "blue",
       },
       {
         col1: "Operating Systems",
-        sub1: "Unit 4 · Scheduling",
+        sub: "Unit 4 · Process Scheduling",
         col2: "85% (17/20)",
-        tag: "Due Friday",
-        tagType: "warn",
+        status: "Due Friday",
+        tone: "amber",
       },
     ],
   },
   teacher: {
     label: "Teacher",
     route: "/teacher/subjects/14/attendance",
-    heading: "Run courses without spreadsheets scattered everywhere.",
-    description:
-      "Publish assignments with reference files, grade incoming submissions with written feedback, and record daily attendance in seconds.",
-    highlights: [
-      "Mark Present, Late, or Absent per class session",
-      "Grade submissions and save personalized feedback",
-      "Download subject grades and attendance as CSV",
+    userInitials: "DR",
+    userName: "Prof. Daniel Ruiz",
+    userRole: "Teacher · CS",
+    nav: [
+      { label: "Dashboard", icon: <FaCalendarAlt /> },
+      { label: "Subjects", icon: <FaBook /> },
+      { label: "Attendance", icon: <FaClipboardCheck />, current: true },
+      { label: "Submissions", icon: <FaTasks /> },
     ],
-    tableTitle: "Daily Attendance & Grading",
-    tableMeta: "Database Systems",
-    columns: ["Student", "Rate", "Session"],
+    title: "Database Systems — Attendance & Grading",
+    subtitle: "Daily session log with automatic rate calculation and feedback.",
+    pill: "Export Attendance CSV",
+    columns: ["Student", "Rate", "Today"],
     rows: [
       {
         col1: "Andrea Morales",
-        sub1: "Lab 3 · Feedback saved",
+        sub: "Lab 3 · Feedback saved",
         col2: "96%",
-        tag: "Present",
-        tagType: "ok",
+        status: "Present",
+        tone: "green",
       },
       {
         col1: "Carlos Mendoza",
-        sub1: "Lab 3 · Graded 89",
+        sub: "Lab 3 · Graded 89",
         col2: "88%",
-        tag: "Late",
-        tagType: "warn",
+        status: "Late",
+        tone: "amber",
       },
       {
         col1: "Sofia Navarro",
-        sub1: "Lab 3 · Pending review",
+        sub: "Lab 3 · Ready to grade",
         col2: "92%",
-        tag: "Present",
-        tagType: "ok",
+        status: "Present",
+        tone: "green",
       },
     ],
   },
   director: {
     label: "Director",
     route: "/director/students/semester/4",
-    heading: "Clear oversight across semesters, teachers, and cohorts.",
-    description:
-      "Inspect student performance by semester, review subject rosters and thematic units, and export clean semester reports for academic boards.",
-    highlights: [
-      "Filter students and subjects by semester",
-      "Drill down into any student's subject grades",
-      "Export full semester student reports to CSV",
+    userInitials: "EL",
+    userName: "Elena Torres",
+    userRole: "Academic Director",
+    nav: [
+      { label: "Dashboard", icon: <FaCalendarAlt /> },
+      { label: "Students", icon: <FaUsers />, current: true },
+      { label: "Teachers", icon: <FaClipboardCheck /> },
+      { label: "Subjects", icon: <FaBook /> },
     ],
-    tableTitle: "Semester 4 Academic Overview",
-    tableMeta: "Computer Science",
-    columns: ["Cohort / Area", "Coverage", "Report"],
+    title: "Semester 4 — Student Roster",
+    subtitle: "Inspect enrollments, teacher assignments, and semester reports.",
+    pill: "Export Report CSV",
+    columns: ["Metric", "Coverage", "Status"],
     rows: [
       {
-        col1: "Active Students",
-        sub1: "Enrolled across 6 subjects",
-        col2: "42 students",
-        tag: "CSV Ready",
-        tagType: "info",
+        col1: "Enrolled Students",
+        sub: "Computer Science · 6 subjects",
+        col2: "42 active",
+        status: "CSV Ready",
+        tone: "blue",
       },
       {
         col1: "Assigned Faculty",
-        sub1: "All units & syllabi active",
+        sub: "Thematic units published",
         col2: "8 teachers",
-        tag: "Up to date",
-        tagType: "ok",
+        status: "Complete",
+        tone: "green",
       },
       {
-        col1: "Course Completion",
-        sub1: "Graded tasks & attendance logged",
-        col2: "91% avg",
-        tag: "On track",
-        tagType: "neutral",
+        col1: "Average Attendance",
+        sub: "Across all recorded sessions",
+        col2: "91%",
+        status: "On Track",
+        tone: "slate",
       },
     ],
   },
   admin: {
-    label: "Administrator",
+    label: "Admin",
     route: "/admin/majors/2/schedules",
-    heading: "Structure majors, schedules, and accounts cleanly.",
-    description:
-      "Configure the institutional backbone: manage user accounts by role, define academic majors and semesters, and maintain conflict-free schedules.",
-    highlights: [
-      "Create and update Student, Teacher, Director, and Admin users",
-      "Manage majors, semesters, and subject enrollments",
-      "Build and edit class schedules per major and semester",
+    userInitials: "AD",
+    userName: "System Admin",
+    userRole: "Administrator",
+    nav: [
+      { label: "Dashboard", icon: <FaCalendarAlt /> },
+      { label: "Users", icon: <FaUsers /> },
+      { label: "Majors & Schedules", icon: <FaBook />, current: true },
     ],
-    tableTitle: "Institutional Configuration",
-    tableMeta: "System Control",
-    columns: ["Module", "Scope", "Status"],
+    title: "Majors, Semesters & Schedules",
+    subtitle: "Manage user accounts, academic programs, and weekly schedules.",
+    pill: "4 Active Roles",
+    columns: ["Module", "Scope", "State"],
     rows: [
       {
         col1: "Academic Majors",
-        sub1: "Semesters, subjects & enrollments",
-        col2: "4 programs",
-        tag: "Configured",
-        tagType: "ok",
+        sub: "Semesters & subject mappings",
+        col2: "4 majors",
+        status: "Active",
+        tone: "green",
       },
       {
-        col1: "Class Schedules",
-        sub1: "Weekly blocks by semester",
-        col2: "24 sessions",
-        tag: "Published",
-        tagType: "info",
+        col1: "Weekly Schedules",
+        sub: "Filtered by major & semester",
+        col2: "24 blocks",
+        status: "Published",
+        tone: "blue",
       },
       {
-        col1: "User Directory",
-        sub1: "JWT role-based authentication",
-        col2: "4 roles",
-        tag: "Active",
-        tagType: "neutral",
+        col1: "Role Directory",
+        sub: "JWT authenticated accounts",
+        col2: "All portals",
+        status: "Secured",
+        tone: "slate",
       },
     ],
   },
 };
-
-const CAPABILITIES = [
-  {
-    num: "01",
-    title: "Assignments & file delivery",
-    description:
-      "Teachers attach guides or materials directly to each task; students upload submissions and track Pending, Submitted, Overdue, or Graded states.",
-  },
-  {
-    num: "02",
-    title: "Grading with written feedback",
-    description:
-      "Every submission supports both a numerical grade and direct written commentary from the teacher, immediately visible on the student's task page.",
-  },
-  {
-    num: "03",
-    title: "Daily attendance control",
-    description:
-      "Record Present, Late, or Absent by date for every subject. Attendance percentages update automatically for both teacher rosters and student course pages.",
-  },
-  {
-    num: "04",
-    title: "Thematic units, announcements & schedules",
-    description:
-      "Organize subjects into ordered thematic blocks, publish course announcements, and keep weekly class schedules aligned by major and semester.",
-  },
-  {
-    num: "05",
-    title: "CSV report exports",
-    description:
-      "Download UTF-8 CSV files ready for Excel across student grades, teacher subject rosters, daily attendance sheets, and director semester reports.",
-  },
-];
 
 function Landing() {
   const navigate = useNavigate();
@@ -209,105 +190,82 @@ function Landing() {
     ? getDashboardPath(user?.role?.role?.toLowerCase())
     : "/login";
 
-  const currentView = ROLE_VIEWS[activeRole];
+  const demo = ROLE_DEMOS[activeRole];
 
   return (
     <div className="lp">
-      {/* ==================== TOP BAR ==================== */}
+      {/* ==================== TOP NAV ==================== */}
       <nav className="lp-nav">
         <div className="lp-container lp-nav-inner">
           <a href="#top" className="lp-brand">
+            <span className="lp-brand-mark">X</span>
             <span>
               School<span className="lp-brand-x">X</span>
             </span>
-            <span className="lp-brand-sub">EduX</span>
           </a>
 
-          <div className="lp-nav-right">
-            <div className="lp-nav-links">
-              <a href="#workspaces">Workspaces</a>
-              <a href="#capabilities">Capabilities</a>
-            </div>
-
-            <button
-              type="button"
-              className="lp-btn-ink"
-              onClick={() => navigate(destination)}
-            >
-              <span>{isAuthenticated ? "Dashboard" : "Log in"}</span>
-              <FaArrowRight size={12} />
-            </button>
+          <div className="lp-nav-links">
+            <a href="#preview">Portals</a>
+            <a href="#modules">Modules</a>
           </div>
+
+          <button
+            type="button"
+            className="lp-btn-primary"
+            onClick={() => navigate(destination)}
+          >
+            <span>{isAuthenticated ? "Dashboard" : "Log in"}</span>
+            <FaArrowRight size={12} />
+          </button>
         </div>
       </nav>
 
-      {/* ==================== HERO ==================== */}
+      {/* ==================== HERO + LIVE SHELL PREVIEW ==================== */}
       <section id="top" className="lp-hero">
-        <div className="lp-container lp-hero-grid">
-          <div>
-            <p className="lp-kicker">Academic Management System</p>
+        <div className="lp-container">
+          <div className="lp-hero-top">
             <h1>
-              Courses, attendance, and grades—<em>kept in order.</em>
+              Academic operations built for <span>every role.</span>
             </h1>
-            <p className="lp-hero-lead">
-              SchoolX is the workspace behind EduX. Students submit coursework
-              and follow their progress, teachers grade with feedback and take
-              attendance, and directors oversee every semester from one shared
-              record.
+            <p className="lp-hero-sub">
+              SchoolX brings courses, file submissions, teacher feedback, daily
+              attendance, class schedules, and CSV reporting into one fast
+              platform for Students, Teachers, Directors, and Admins.
             </p>
 
             <div className="lp-hero-actions">
               <button
                 type="button"
-                className="lp-btn-ink lp-btn-lg"
+                className="lp-btn-primary lp-btn-lg"
                 onClick={() => navigate(destination)}
               >
                 <span>
-                  {isAuthenticated ? "Open your dashboard" : "Log in to SchoolX"}
+                  {isAuthenticated ? "Open Dashboard" : "Log in to SchoolX"}
                 </span>
                 <FaArrowRight size={13} />
               </button>
 
-              <a href="#workspaces" className="lp-link-quiet">
-                Preview by role ↓
+              <a href="#modules" className="lp-btn-ghost">
+                Explore modules
               </a>
             </div>
           </div>
 
-          <div className="lp-hero-ledger" aria-label="Platform overview">
-            <div className="lp-ledger-row">
-              <span className="lp-ledger-key">Portals</span>
-              <span className="lp-ledger-val">Student, Teacher, Director, Admin</span>
-            </div>
-            <div className="lp-ledger-row">
-              <span className="lp-ledger-key">Coursework</span>
-              <span className="lp-ledger-val">Units, files, grades &amp; feedback</span>
-            </div>
-            <div className="lp-ledger-row">
-              <span className="lp-ledger-key">Tracking</span>
-              <span className="lp-ledger-val">Daily attendance &amp; schedules</span>
-            </div>
-            <div className="lp-ledger-row">
-              <span className="lp-ledger-key">Reporting</span>
-              <span className="lp-ledger-val">One-click CSV exports</span>
-            </div>
-          </div>
-        </div>
-      </section>
+          {/* Interactive SchoolX App Preview */}
+          <div id="preview" className="lp-app-shell">
+            <div className="lp-shell-topbar">
+              <span className="lp-shell-brand">
+                School<span>X</span>
+              </span>
 
-      {/* ==================== INTERACTIVE ROLE WORKSPACE ==================== */}
-      <section id="workspaces" className="lp-workspace-section">
-        <div className="lp-container">
-          <div className="lp-workspace-frame">
-            <div className="lp-workspace-bar">
-              <div className="lp-role-tabs" role="tablist" aria-label="Platform roles">
-                {Object.entries(ROLE_VIEWS).map(([key, item]) => (
+              <div className="lp-role-switcher" role="tablist" aria-label="Switch role preview">
+                {Object.entries(ROLE_DEMOS).map(([key, item]) => (
                   <button
                     key={key}
                     type="button"
                     role="tab"
                     aria-selected={activeRole === key}
-                    className={`lp-role-tab ${activeRole === key ? "is-active" : ""}`}
+                    className={`lp-role-btn ${activeRole === key ? "is-active" : ""}`}
                     onClick={() => setActiveRole(key)}
                   >
                     {item.label}
@@ -315,105 +273,229 @@ function Landing() {
                 ))}
               </div>
 
-              <span className="lp-workspace-route">{currentView.route}</span>
+              <span className="lp-shell-route">{demo.route}</span>
             </div>
 
-            <div className="lp-workspace-body">
-              <div className="lp-workspace-summary">
-                <div>
-                  <div className="lp-workspace-role-label">
-                    {currentView.label} Portal
-                  </div>
-                  <h2>{currentView.heading}</h2>
-                  <p>{currentView.description}</p>
+            <div className="lp-shell-main">
+              <div className="lp-shell-sidebar">
+                <div className="lp-shell-nav">
+                  {demo.nav.map((item) => (
+                    <div
+                      key={item.label}
+                      className={`lp-shell-nav-item ${item.current ? "is-current" : ""}`}
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </div>
+                  ))}
                 </div>
 
-                <ul className="lp-workspace-highlights">
-                  {currentView.highlights.map((point) => (
-                    <li key={point}>
-                      <span className="lp-bullet" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="lp-shell-user">
+                  <span className="lp-shell-avatar">{demo.userInitials}</span>
+                  <div>
+                    <strong>{demo.userName}</strong>
+                    <span>{demo.userRole}</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="lp-workspace-table-wrap">
-                <div className="lp-table-head-row">
-                  <span className="lp-table-title">{currentView.tableTitle}</span>
-                  <span className="lp-table-meta">{currentView.tableMeta}</span>
+              <div className="lp-shell-content">
+                <div className="lp-shell-header">
+                  <div>
+                    <h2>{demo.title}</h2>
+                    <p>{demo.subtitle}</p>
+                  </div>
+                  <span className="lp-shell-action-pill">{demo.pill}</span>
                 </div>
 
-                <table className="lp-demo-table">
-                  <thead>
-                    <tr>
-                      {currentView.columns.map((col) => (
-                        <th key={col}>{col}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {currentView.rows.map((row) => (
-                      <tr key={row.col1}>
-                        <td>
-                          <strong>{row.col1}</strong>
-                          <span className="lp-cell-sub">{row.sub1}</span>
-                        </td>
-                        <td>{row.col2}</td>
-                        <td>
-                          <span className={`lp-tag ${row.tagType}`}>{row.tag}</span>
-                        </td>
+                <div className="lp-shell-table-box">
+                  <table className="lp-shell-table">
+                    <thead>
+                      <tr>
+                        {demo.columns.map((col) => (
+                          <th key={col}>{col}</th>
+                        ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {demo.rows.map((row) => (
+                        <tr key={row.col1}>
+                          <td>
+                            <strong>{row.col1}</strong>
+                            <span className="lp-td-sub">{row.sub}</span>
+                          </td>
+                          <td>{row.col2}</td>
+                          <td>
+                            <span className={`lp-status ${row.tone}`}>
+                              {row.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ==================== EDITORIAL CAPABILITIES INDEX ==================== */}
-      <section id="capabilities" className="lp-index-section">
+      {/* ==================== BENTO MODULES ==================== */}
+      <section id="modules" className="lp-bento-section">
         <div className="lp-container">
-          <div className="lp-index-header">
-            <h2>Built around real school workflows.</h2>
+          <div className="lp-section-head">
+            <h2>Core modules inside EduX.</h2>
             <p>
-              No bloated menus or disconnected tools—just the academic records
-              students, teachers, directors, and administrators rely on every
-              week.
+              Everything connects to the same academic database—no duplicate
+              lists or manual reconciliations between portals.
             </p>
           </div>
 
-          <div className="lp-index-list">
-            {CAPABILITIES.map((item) => (
-              <div key={item.num} className="lp-index-row">
-                <span className="lp-index-num">{item.num}</span>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
+          <div className="lp-bento-grid">
+            {/* 7 cols: Grading & Feedback */}
+            <div className="lp-bento-card lp-span-7">
+              <div>
+                <span className="lp-bento-label">Coursework</span>
+                <h3>Assignments, file uploads &amp; teacher feedback</h3>
+                <p>
+                  Teachers attach reference files when creating tasks, grade
+                  incoming submissions, and leave direct written feedback visible
+                  on the student&apos;s homework screen.
+                </p>
               </div>
-            ))}
+
+              <div className="lp-widget-box">
+                <div className="lp-widget-row">
+                  <strong>Relational Normalization Lab.pdf</strong>
+                  <span className="lp-status green">Grade: 96 / 100</span>
+                </div>
+                <div className="lp-feedback-quote">
+                  &ldquo;Clean 3NF decomposition and solid foreign key design.
+                  Great work documenting the indexing trade-offs.&rdquo;
+                </div>
+              </div>
+            </div>
+
+            {/* 5 cols: Attendance */}
+            <div className="lp-bento-card lp-span-5">
+              <div>
+                <span className="lp-bento-label">Attendance</span>
+                <h3>Daily session tracking</h3>
+                <p>
+                  Mark Present, Late, or Absent by date with automatic
+                  attendance percentages synced to student course pages.
+                </p>
+              </div>
+
+              <div className="lp-widget-box">
+                <div className="lp-att-pills">
+                  <span className="lp-att-pill is-present">Present</span>
+                  <span className="lp-att-pill">Late</span>
+                  <span className="lp-att-pill">Absent</span>
+                </div>
+                <div className="lp-widget-row">
+                  <span style={{ color: "#475569", fontSize: "0.78rem" }}>
+                    Course attendance rate
+                  </span>
+                  <strong>94%</strong>
+                </div>
+                <div className="lp-progress-track">
+                  <div className="lp-progress-fill" />
+                </div>
+              </div>
+            </div>
+
+            {/* 4 cols: Thematic Units */}
+            <div className="lp-bento-card lp-span-4">
+              <div>
+                <span className="lp-bento-label">Curriculum</span>
+                <h3>Thematic units &amp; notices</h3>
+                <p>
+                  Structure every subject into ordered units and broadcast
+                  course announcements directly to enrolled students.
+                </p>
+              </div>
+
+              <div className="lp-widget-box">
+                <div className="lp-widget-row">
+                  <strong>Unit 1 · Foundations</strong>
+                  <span className="lp-status slate">3 tasks</span>
+                </div>
+                <div className="lp-widget-row">
+                  <strong>Unit 2 · SQL &amp; Joins</strong>
+                  <span className="lp-status blue">Active</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 cols: Schedules */}
+            <div className="lp-bento-card lp-span-4">
+              <div>
+                <span className="lp-bento-label">Planning</span>
+                <h3>Majors &amp; class schedules</h3>
+                <p>
+                  Filter calendars by major and semester so students, faculty,
+                  and admins always reference the same weekly timetable.
+                </p>
+              </div>
+
+              <div className="lp-mini-schedule">
+                <div className="lp-sched-slot">
+                  <strong>Mon</strong>
+                  <span>09:00 · DB</span>
+                </div>
+                <div className="lp-sched-slot">
+                  <strong>Wed</strong>
+                  <span>11:00 · SE</span>
+                </div>
+                <div className="lp-sched-slot">
+                  <strong>Fri</strong>
+                  <span>08:00 · OS</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 cols: CSV Export */}
+            <div className="lp-bento-card lp-span-4">
+              <div>
+                <span className="lp-bento-label">Reporting</span>
+                <h3>Instant CSV exports</h3>
+                <p>
+                  Export grades, attendance logs, and semester rosters ready for
+                  Excel with a single click.
+                </p>
+              </div>
+
+              <div className="lp-csv-preview">
+                <div className="lp-csv-header">
+                  <FaFileCsv style={{ marginRight: "6px" }} />
+                  student,grade,attendance
+                </div>
+                <div>Andrea Morales,96,95%</div>
+                <div>Carlos Mendoza,89,88%</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ==================== CLOSING CTA ==================== */}
-      <section className="lp-closing">
-        <div className="lp-container lp-closing-inner">
+      {/* ==================== BOTTOM ACCESS BAR ==================== */}
+      <section className="lp-bottom-cta">
+        <div className="lp-container lp-bottom-inner">
           <div>
-            <h2>Ready to sign in?</h2>
+            <h2>Sign in to your SchoolX account</h2>
             <p>
-              Use your institutional credentials to enter your Student, Teacher,
-              Director, or Administrator workspace.
+              Access your Student, Teacher, Director, or Administrator portal.
             </p>
           </div>
 
           <button
             type="button"
-            className="lp-btn-ink lp-btn-lg"
+            className="lp-btn-primary lp-btn-lg"
             onClick={() => navigate(destination)}
           >
-            <span>{isAuthenticated ? "Go to dashboard" : "Go to login"}</span>
+            <span>{isAuthenticated ? "Go to Dashboard" : "Log in"}</span>
             <FaArrowRight size={13} />
           </button>
         </div>
@@ -423,7 +505,7 @@ function Landing() {
       <footer className="lp-footer">
         <div className="lp-container lp-footer-inner">
           <span>
-            <strong>SchoolX</strong> · EduX Academic Platform
+            <strong>SchoolX</strong> · EduX Academic Management
           </span>
           <span>Students · Teachers · Directors · Administrators</span>
         </div>
