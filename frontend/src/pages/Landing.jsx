@@ -27,73 +27,72 @@ const ROLE_DEMOS = {
     userName: "Andrea Morales",
     userRole: "Student · Sem 4",
     nav: [
-      { label: "Dashboard", icon: <FaCalendarAlt /> },
-      { label: "Subjects", icon: <FaBook />, current: true },
+      { label: "Current Period", icon: <FaCalendarAlt /> },
+      { label: "My Subjects", icon: <FaBook />, current: true },
       { label: "Homework", icon: <FaTasks /> },
     ],
-    title: "My Subjects & Progress",
-    subtitle: "Enrolled courses, attendance percentage, and latest graded work.",
+    title: "My Subjects",
+    subtitle: "Enrolled courses, current grades, and direct access to units, tasks, and attendance.",
     pill: "Export Grades CSV",
-    columns: ["Subject", "Attendance", "Latest Status"],
+    columns: ["Subject", "Grade", "Status"],
     rows: [
       {
         col1: "Database Systems",
-        sub: "Unit 3 · Normalization",
-        col2: "95% (19/20)",
-        status: "Graded · 96",
+        sub: "Units, assignments & attendance inside",
+        col2: "96",
+        status: "Graded",
         tone: "green",
       },
       {
         col1: "Software Engineering",
-        sub: "Unit 2 · System Architecture",
-        col2: "90% (18/20)",
-        status: "Submitted",
-        tone: "blue",
+        sub: "Units, assignments & attendance inside",
+        col2: "90",
+        status: "Graded",
+        tone: "green",
       },
       {
         col1: "Operating Systems",
-        sub: "Unit 4 · Process Scheduling",
-        col2: "85% (17/20)",
-        status: "Due Friday",
-        tone: "amber",
+        sub: "Units, assignments & attendance inside",
+        col2: "—",
+        status: "In Progress",
+        tone: "blue",
       },
     ],
   },
   teacher: {
     label: "Teacher",
-    route: "/teacher/subjects/14/attendance",
+    route: "/teacher/subjects/:id/attendance",
     userInitials: "DR",
     userName: "Prof. Daniel Ruiz",
-    userRole: "Teacher · CS",
+    userRole: "Teacher",
     nav: [
-      { label: "Dashboard", icon: <FaCalendarAlt /> },
-      { label: "Subjects", icon: <FaBook /> },
-      { label: "Attendance", icon: <FaClipboardCheck />, current: true },
-      { label: "Submissions", icon: <FaTasks /> },
+      { label: "Current Period", icon: <FaCalendarAlt /> },
+      { label: "My Subjects", icon: <FaBook />, current: true },
+      { label: "Homework", icon: <FaTasks /> },
     ],
-    title: "Database Systems — Attendance & Grading",
-    subtitle: "Daily session log with automatic rate calculation and feedback.",
-    pill: "Export Attendance CSV",
-    columns: ["Student", "Rate", "Today"],
+    title: "Database Systems — Attendance",
+    subtitle: "Record daily Present, Late, or Absent status and track attendance rates.",
+    pill: "Export CSV",
+    columns: ["Student", "Rate", "Session"],
     rows: [
       {
         col1: "Andrea Morales",
-        sub: "Lab 3 · Feedback saved",
-        col2: "96%",
+        sub: "19 / 20 sessions",
+        col2: "95%",
         status: "Present",
         tone: "green",
       },
       {
         col1: "Carlos Mendoza",
-        sub: "Lab 3 · Graded 89",
-        col2: "88%",
+        sub: "18 / 20 sessions",
+        col2: "90%",
         status: "Late",
         tone: "amber",
       },
       {
         col1: "Sofia Navarro",
-        sub: "Lab 3 · Ready to grade",
-        col2: "92%",
+        sub: "17 / 20 sessions",
+        col2: "85%",
         status: "Present",
         tone: "green",
       },
@@ -104,77 +103,77 @@ const ROLE_DEMOS = {
     route: "/director/students/semester/4",
     userInitials: "EL",
     userName: "Elena Torres",
-    userRole: "Academic Director",
+    userRole: "Director",
     nav: [
       { label: "Dashboard", icon: <FaCalendarAlt /> },
       { label: "Students", icon: <FaUsers />, current: true },
       { label: "Teachers", icon: <FaClipboardCheck /> },
       { label: "Subjects", icon: <FaBook /> },
     ],
-    title: "Semester 4 — Student Roster",
-    subtitle: "Inspect enrollments, teacher assignments, and semester reports.",
+    title: "Semester 4 — Students",
+    subtitle: "Browse students by semester, inspect their subjects, and export semester CSV reports.",
     pill: "Export Report CSV",
-    columns: ["Metric", "Coverage", "Status"],
+    columns: ["Student", "Email", "Semester"],
     rows: [
       {
-        col1: "Enrolled Students",
-        sub: "Computer Science · 6 subjects",
-        col2: "42 active",
-        status: "CSV Ready",
+        col1: "Andrea Morales",
+        sub: "Computer Science",
+        col2: "andrea@edux.edu",
+        status: "Sem 4",
         tone: "blue",
       },
       {
-        col1: "Assigned Faculty",
-        sub: "Thematic units published",
-        col2: "8 teachers",
-        status: "Complete",
-        tone: "green",
+        col1: "Carlos Mendoza",
+        sub: "Computer Science",
+        col2: "carlos@edux.edu",
+        status: "Sem 4",
+        tone: "blue",
       },
       {
-        col1: "Average Attendance",
-        sub: "Across all recorded sessions",
-        col2: "91%",
-        status: "On Track",
-        tone: "slate",
+        col1: "Sofia Navarro",
+        sub: "Computer Science",
+        col2: "sofia@edux.edu",
+        status: "Sem 4",
+        tone: "blue",
       },
     ],
   },
   admin: {
     label: "Admin",
-    route: "/admin/majors/2/schedules",
+    route: "/admin/majors/:id/schedules",
     userInitials: "AD",
     userName: "System Admin",
     userRole: "Administrator",
     nav: [
       { label: "Dashboard", icon: <FaCalendarAlt /> },
       { label: "Users", icon: <FaUsers /> },
-      { label: "Majors & Schedules", icon: <FaBook />, current: true },
+      { label: "Majors", icon: <FaBook />, current: true },
     ],
-    title: "Majors, Semesters & Schedules",
-    subtitle: "Manage user accounts, academic programs, and weekly schedules.",
-    pill: "4 Active Roles",
-    columns: ["Module", "Scope", "State"],
+    title: "Majors, Users & Schedules",
+    subtitle: "Manage user accounts by role, configure majors and semesters, and edit class schedules.",
+    pill: "4 Roles",
+    columns: ["Section", "Managed Data", "Portal"],
     rows: [
       {
-        col1: "Academic Majors",
-        sub: "Semesters & subject mappings",
-        col2: "4 majors",
-        status: "Active",
-        tone: "green",
+        col1: "Users",
+        sub: "Create & edit accounts by role",
+        col2: "Students, Teachers, Directors, Admins",
+        status: "/admin/users",
+        tone: "slate",
       },
       {
-        col1: "Weekly Schedules",
-        sub: "Filtered by major & semester",
-        col2: "24 blocks",
-        status: "Published",
+        col1: "Majors & Semesters",
+        sub: "Subjects, members, units & tasks",
+        col2: "Programs & enrollments",
+        status: "/admin/majors",
         tone: "blue",
       },
       {
-        col1: "Role Directory",
-        sub: "JWT authenticated accounts",
-        col2: "All portals",
-        status: "Secured",
-        tone: "slate",
+        col1: "Class Schedules",
+        sub: "Weekly slots per major & semester",
+        col2: "Schedule manager",
+        status: "Active",
+        tone: "green",
       },
     ],
   },
@@ -435,8 +434,8 @@ function Landing() {
                 <span className="lp-bento-label">Planning</span>
                 <h3>Majors &amp; class schedules</h3>
                 <p>
-                  Filter calendars by major and semester so students, faculty,
-                  and admins always reference the same weekly timetable.
+                  View weekly class schedules on your dashboard and manage
+                  timetables by major and semester in the Admin portal.
                 </p>
               </div>
 
@@ -462,18 +461,18 @@ function Landing() {
                 <span className="lp-bento-label">Reporting</span>
                 <h3>Instant CSV exports</h3>
                 <p>
-                  Export grades, attendance logs, and semester rosters ready for
-                  Excel with a single click.
+                  Export grades, attendance logs, and semester student reports
+                  ready for Excel with a single click.
                 </p>
               </div>
 
               <div className="lp-csv-preview">
                 <div className="lp-csv-header">
                   <FaFileCsv style={{ marginRight: "6px" }} />
-                  student,grade,attendance
+                  student,date,status,rate
                 </div>
-                <div>Andrea Morales,96,95%</div>
-                <div>Carlos Mendoza,89,88%</div>
+                <div>Andrea Morales,2026-11-24,present,95%</div>
+                <div>Carlos Mendoza,2026-11-24,late,90%</div>
               </div>
             </div>
           </div>
