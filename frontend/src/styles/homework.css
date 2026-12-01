@@ -193,6 +193,16 @@
     border-radius: 999px;
 }
 
+.homework-status.is-graded {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.homework-status.is-submitted {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
 .homework-action-cell {
     text-align: right;
 }

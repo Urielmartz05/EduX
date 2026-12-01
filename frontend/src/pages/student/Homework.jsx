@@ -96,6 +96,15 @@ function Homework() {
             ? "Overdue"
             : "Pending";
 
+        const statusTone =
+          sub?.grade !== null && sub?.grade !== undefined
+            ? "is-graded"
+            : sub?.status
+            ? "is-submitted"
+            : isOverdue
+            ? "is-overdue"
+            : "is-pending";
+
         return {
           id: task?.id,
           subject: task?.subject?.subjectName || "Subject",
@@ -109,6 +118,7 @@ function Homework() {
               })
             : "",
           statusLabel,
+          statusTone,
           color: task?.subject?.color || "#3B82F6",
         };
       }),
@@ -240,7 +250,9 @@ function Homework() {
                       : "-"}
                   </td>
                   <td>
-                    <span className="homework-status">{task.statusLabel}</span>
+                    <span className={`homework-status ${task.statusTone}`}>
+                      {task.statusLabel}
+                    </span>
                   </td>
                   <td className="homework-action-cell">
                     <button
