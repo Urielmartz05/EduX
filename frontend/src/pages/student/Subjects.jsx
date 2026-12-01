@@ -112,7 +112,7 @@ function Subjects() {
                     <h3>{subject.name}</h3>
                     <span className="subject-id">#{subject.id}</span>
                   </div>
-                  <span className="subject-card-link">Open course →</span>
+                  <span className="subject-card-link">Open course</span>
                 </div>
               </div>
             ))}

@@ -2,7 +2,6 @@ import "../styles/landing.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  FaArrowRight,
   FaBook,
   FaCalendarAlt,
   FaClipboardCheck,
@@ -214,7 +213,6 @@ function Landing() {
             onClick={() => navigate(destination)}
           >
             <span>{isAuthenticated ? "Dashboard" : "Log in"}</span>
-            <FaArrowRight size={12} />
           </button>
         </div>
       </nav>
@@ -241,7 +239,6 @@ function Landing() {
                 <span>
                   {isAuthenticated ? "Open Dashboard" : "Log in to SchoolX"}
                 </span>
-                <FaArrowRight size={13} />
               </button>
 
               <a href="#modules" className="lp-btn-ghost">
@@ -495,7 +492,6 @@ function Landing() {
             onClick={() => navigate(destination)}
           >
             <span>{isAuthenticated ? "Go to Dashboard" : "Log in"}</span>
-            <FaArrowRight size={13} />
           </button>
         </div>
       </section>

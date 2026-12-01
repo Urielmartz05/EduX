@@ -98,7 +98,7 @@ function LogIn() {
 
         <div className="login-footer">
           <Link to="/" className="login-back-link">
-            ← Back to Home
+            Back to Home
           </Link>
         </div>
       </div>
