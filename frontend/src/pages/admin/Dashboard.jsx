@@ -75,20 +75,26 @@ function AdminDashboard() {
   /* =========================================================
      4. DERIVED DATA
      ========================================================= */
-  const events = subjects.flatMap((subject) =>
-    (subject.schedules || []).map((schedule) => ({
-      title: subject.subjectName,
-      day: schedule.dayOfWeek,
-      startTime: schedule.startTime,
-      finishTime: schedule.finishTime,
-      color: subject.color || "#3B82F6",
-      id: subject.id,
-      semester:
-        students.find((st) =>
-          (st.studentSubjects || []).some((ss) => ss.subjectId === subject.id)
-        )?.semester || 1,
-    }))
-  );
+  const events = subjects.flatMap((subject) => {
+    const links =
+      (subject.subjectMajors || []).length > 0
+        ? subject.subjectMajors
+        : [{ majorId: null, semester: 1 }];
+
+    return links.flatMap((sm) => {
+      const majorObj = majors.find((m) => m.id === sm.majorId);
+      return (subject.schedules || []).map((schedule) => ({
+        title: subject.subjectName,
+        day: schedule.dayOfWeek,
+        startTime: schedule.startTime,
+        finishTime: schedule.finishTime,
+        color: subject.color || "#3B82F6",
+        id: subject.id,
+        major: majorObj?.majorName || "General",
+        semester: sm.semester || 1,
+      }));
+    });
+  });
 
   const kpis = {
     users: {
@@ -150,6 +156,7 @@ function AdminDashboard() {
             hours={hours}
             events={events}
             ShowTime={true}
+            showMajorFilter={true}
             showSemesterFilter={true}
           />
         </>

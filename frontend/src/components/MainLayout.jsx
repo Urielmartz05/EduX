@@ -13,7 +13,7 @@ function MainLayout() {
 
   const storedToken = localStorage.getItem("token");
   if (!user || !token || !storedToken) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   const roleName = user?.role?.role?.toLowerCase();

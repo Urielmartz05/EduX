@@ -103,20 +103,20 @@ function DirectorDashboard() {
       ).toFixed(1)
     : "0.0";
 
-  const events = majorSubjects.flatMap((subject) =>
-    (subject.schedules || []).map((schedule) => ({
+  const events = majorSubjects.flatMap((subject) => {
+    const link = (subject.subjectMajors || []).find(
+      (sm) => sm.majorId === majorId
+    );
+    return (subject.schedules || []).map((schedule) => ({
       title: subject.subjectName,
       day: schedule.dayOfWeek,
       startTime: schedule.startTime,
       finishTime: schedule.finishTime,
       color: subject.color || "#3B82F6",
       id: subject.id,
-      semester:
-        majorStudents.find((st) =>
-          (st.studentSubjects || []).some((ss) => ss.subjectId === subject.id)
-        )?.semester || 1,
-    }))
-  );
+      semester: link?.semester || 1,
+    }));
+  });
 
   const kpis = {
     students: {

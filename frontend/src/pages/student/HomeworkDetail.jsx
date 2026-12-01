@@ -183,6 +183,37 @@ function HomeworkDetail() {
 
         <div className="homework-detail-section">
           <h3>Your Submission</h3>
+          {(submission?.grade !== null && submission?.grade !== undefined) ||
+          submission?.feedback ? (
+            <div
+              style={{
+                marginBottom: "14px",
+                padding: "14px 16px",
+                borderRadius: "10px",
+                backgroundColor: "#f8fafc",
+                border: "1px solid #e2e8f0",
+                display: "flex",
+                flexDirection: "column",
+                gap: "6px",
+              }}
+            >
+              {submission?.grade !== null && submission?.grade !== undefined && (
+                <div>
+                  <strong>Grade: </strong>
+                  <span>{submission.grade} / 100</span>
+                </div>
+              )}
+              {submission?.feedback && (
+                <div>
+                  <strong>Teacher Feedback:</strong>
+                  <p style={{ marginTop: "4px", color: "#475569" }}>
+                    {submission.feedback}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : null}
+
           {submission?.fileUrl && (
             <p style={{ marginBottom: "10px", fontSize: "0.9rem" }}>
               Uploaded file:{" "}

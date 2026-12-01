@@ -6,6 +6,7 @@ import {
   GetSubjects,
   UpdateStudentSubject,
 } from "../../services/TeacherService.js";
+import { exportToCsv } from "../../utils/exportCsv.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
 import "../../styles/subjectDetail.css";
 
@@ -127,7 +128,38 @@ function TeacherSubjectStudents() {
 
       {/* ==================== ENROLLED STUDENTS TABLE ==================== */}
       <div className="subject-assignments-section">
-        <h3>Enrolled Students</h3>
+        <div className="teacher-section-header">
+          <h3>Enrolled Students</h3>
+          <button
+            type="button"
+            className="block-secondary-btn"
+            onClick={() => {
+              const rows = enrollments.map((enrollment) => {
+                const student = students.find(
+                  (s) => s.id === enrollment.studentId
+                );
+                const draft = gradesDraft[enrollment.id] || {};
+                const studentName = student?.user
+                  ? `${student.user.firstName} ${student.user.lastName}`
+                  : `Student #${enrollment.studentId}`;
+                return [
+                  studentName,
+                  draft.partial1 ?? "",
+                  draft.partial2 ?? "",
+                  draft.partial3 ?? "",
+                  draft.finalGrade ?? "",
+                ];
+              });
+              exportToCsv(
+                `${(subject?.subjectName || "subject").replace(/\s+/g, "_")}_grades.csv`,
+                ["Student", "Partial 1", "Partial 2", "Partial 3", "Final"],
+                rows
+              );
+            }}
+          >
+            Export CSV
+          </button>
+        </div>
 
         {enrollments.length > 0 ? (
           <div className="subject-table-container">

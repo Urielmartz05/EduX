@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaBullhorn, FaTasks } from "react-icons/fa";
+import { FaBullhorn, FaClipboardCheck, FaTasks } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { GetSubjects, GetTaskSubmissions } from "../../services/StudentService.js";
+import {
+  GetAttendances,
+  GetSubjects,
+  GetTaskSubmissions,
+} from "../../services/StudentService.js";
 
 import "../../styles/subjectDetail.css";
 
@@ -16,6 +20,7 @@ function SubjectDetail() {
 
   const [subject, setSubject] = useState(null);
   const [taskSubmissions, setTaskSubmissions] = useState([]);
+  const [attendances, setAttendances] = useState([]);
 
   /* =========================================================
      2. DATA FETCHING
@@ -39,25 +44,36 @@ function SubjectDetail() {
   useEffect(() => {
     if (!id || !authUser?.id) return;
 
-    const getTaskSubmission = async () => {
+    const fetchStudentData = async () => {
       try {
-        const response = await GetTaskSubmissions();
-        const filteredSubmissions = (response.data || []).filter(
+        const [submissionsRes, attendancesRes] = await Promise.all([
+          GetTaskSubmissions(),
+          GetAttendances(`studentId=${authUser.id}&subjectId=${id}`),
+        ]);
+        const filteredSubmissions = (submissionsRes.data || []).filter(
           (submission) => submission.studentId === authUser.id
         );
         setTaskSubmissions(filteredSubmissions);
-        console.log("Fetched task submissions:", filteredSubmissions);
+        setAttendances(attendancesRes.data || []);
       } catch (error) {
-        console.error("Error fetching task submissions:", error);
+        console.error("Error fetching student subject data:", error);
       }
     };
 
-    getTaskSubmission();
+    fetchStudentData();
   }, [id, authUser?.id]);
 
   /* =========================================================
      3. DERIVED DATA
      ========================================================= */
+  const totalSessions = attendances.length;
+  const presentCount = attendances.filter((a) => a.status === "present").length;
+  const lateCount = attendances.filter((a) => a.status === "late").length;
+  const absentCount = attendances.filter((a) => a.status === "absent").length;
+  const attendedSessions = presentCount + lateCount;
+  const attendanceRate =
+    totalSessions > 0 ? Math.round((attendedSessions / totalSessions) * 100) : null;
+
   const subjectData = {
     subjectName: subject?.subjectName,
     description: subject?.description,
@@ -92,6 +108,11 @@ function SubjectDetail() {
             <span className="subject-meta-pill">
               <FaBullhorn /> {subjectData.announcements.length} Announcements
             </span>
+            {attendanceRate !== null && (
+              <span className="subject-meta-pill">
+                <FaClipboardCheck /> Attendance: {attendanceRate}%
+              </span>
+            )}
           </div>
         </div>
 
@@ -160,6 +181,53 @@ function SubjectDetail() {
               })}
             </div>
           )}
+
+          <div
+            style={{
+              marginTop: "6px",
+              paddingTop: "12px",
+              borderTop: "1px solid #f1f5f9",
+              display: "flex",
+              flexDirection: "column",
+              gap: "6px",
+            }}
+          >
+            <strong style={{ fontSize: "0.85rem", color: "#64748b" }}>
+              Attendance
+            </strong>
+            {totalSessions > 0 ? (
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: "10px",
+                  fontSize: "0.9rem",
+                }}
+              >
+                <span
+                  style={{
+                    fontWeight: 700,
+                    color:
+                      attendanceRate >= 80
+                        ? "#15803d"
+                        : attendanceRate >= 60
+                        ? "#b45309"
+                        : "#b91c1c",
+                  }}
+                >
+                  {attendanceRate}% ({attendedSessions}/{totalSessions} sessions)
+                </span>
+                <span style={{ color: "#64748b", fontSize: "0.82rem" }}>
+                  Present: {presentCount} · Late: {lateCount} · Absent: {absentCount}
+                </span>
+              </div>
+            ) : (
+              <span style={{ color: "#64748b", fontSize: "0.86rem" }}>
+                No attendance records yet.
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="subject-info-card">

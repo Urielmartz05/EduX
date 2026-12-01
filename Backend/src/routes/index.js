@@ -14,6 +14,7 @@ import { taskSubmissionRouter } from "./taskSubmission.router.js";
 import { scheduleRouter } from "./schedule.router.js";
 import { announcementRouter } from "./announcement.router.js";
 import { thematicBlockRouter } from "./thematicBlock.router.js";
+import { attendanceRouter } from "./attendance.router.js";
 import { verifyToken } from "../middlewares/authJwt.js";
 import { auth, logout } from "../controller/users.controller.js";
 
@@ -41,6 +42,7 @@ function routerApi(app) {
     router.use('/schedules', scheduleRouter);
     router.use('/announcements', announcementRouter);
     router.use('/thematic-blocks', thematicBlockRouter);
+    router.use('/attendances', attendanceRouter);
 }
 
 

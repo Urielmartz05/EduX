@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { FaExternalLinkAlt } from "react-icons/fa";
+import { useUI } from "../../context/UIContext.jsx";
 import {
   GetStudents,
   GetTaskSubmissions,
@@ -17,12 +18,14 @@ function TeacherHomeworkDetail() {
      ========================================================= */
   const { id } = useParams();
   const location = useLocation();
+  const { showToast } = useUI();
   const submissionId = location.state?.submissionId ?? null;
 
   const [task, setTask] = useState(null);
   const [submission, setSubmission] = useState(null);
   const [student, setStudent] = useState(null);
   const [grade, setGrade] = useState("");
+  const [feedback, setFeedback] = useState("");
   const [saving, setSaving] = useState(false);
 
   /* =========================================================
@@ -56,6 +59,7 @@ function TeacherHomeworkDetail() {
         setSubmission(currentSub || null);
         setStudent(currentStudent || null);
         setGrade(currentSub?.grade ?? "");
+        setFeedback(currentSub?.feedback ?? "");
       } catch (error) {
         console.error("Error fetching submission detail:", error);
       }
@@ -74,11 +78,14 @@ function TeacherHomeworkDetail() {
     try {
       const res = await UpdateTaskSubmission(submission.id, {
         grade: Number(grade),
+        feedback: feedback.trim(),
         status: true,
       });
       setSubmission((prev) => ({ ...prev, ...res.data }));
+      showToast("Grade and feedback saved.");
     } catch (error) {
       console.error("Error grading submission:", error);
+      showToast(error.message || "Error saving grade.", "error");
     } finally {
       setSaving(false);
     }
@@ -209,27 +216,46 @@ function TeacherHomeworkDetail() {
 
                 <div className="teacher-grade-form">
                   <label htmlFor="teacher-grade-input">Grade</label>
-                  <div className="homework-submission-input-group">
-                    <input
-                      id="teacher-grade-input"
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="0.1"
-                      placeholder="0 - 100"
-                      className="teacher-grade-input"
-                      value={grade}
-                      onChange={(e) => setGrade(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      className="homework-submit-btn"
-                      disabled={saving}
-                      onClick={handleSaveGrade}
-                    >
-                      {saving ? "Saving..." : "Save Grade"}
-                    </button>
-                  </div>
+                  <input
+                    id="teacher-grade-input"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    placeholder="0 - 100"
+                    className="teacher-grade-input"
+                    value={grade}
+                    onChange={(e) => setGrade(e.target.value)}
+                  />
+
+                  <label htmlFor="teacher-feedback-input" style={{ marginTop: "8px" }}>
+                    Teacher Feedback
+                  </label>
+                  <textarea
+                    id="teacher-feedback-input"
+                    rows="3"
+                    placeholder="Write constructive feedback for the student..."
+                    value={feedback}
+                    onChange={(e) => setFeedback(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      border: "1px solid #cbd5e1",
+                      fontFamily: "inherit",
+                      fontSize: "0.92rem",
+                    }}
+                  />
+
+                  <button
+                    type="button"
+                    className="homework-submit-btn"
+                    style={{ alignSelf: "flex-start", marginTop: "6px" }}
+                    disabled={saving}
+                    onClick={handleSaveGrade}
+                  >
+                    {saving ? "Saving..." : "Save Grade & Feedback"}
+                  </button>
                 </div>
               </>
             ) : (

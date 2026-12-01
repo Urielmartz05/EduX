@@ -1,5 +1,5 @@
 import "../styles/logIn.css";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useState } from "react";
 
@@ -90,6 +90,12 @@ function LogIn() {
             {loading ? "Signing in..." : "Log In"}
           </button>
         </form>
+
+        <div className="login-footer">
+          <Link to="/" className="login-back-link">
+            ← Back to Home
+          </Link>
+        </div>
       </div>
     </main>
   );

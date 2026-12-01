@@ -7,6 +7,7 @@ import {
   GetStudents,
 } from "../../services/DirectorService.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
+import { exportToCsv } from "../../utils/exportCsv.js";
 import "../../styles/subjects.css";
 
 function DirectorSemesterStudents() {
@@ -95,6 +96,31 @@ function DirectorSemesterStudents() {
       </div>
 
       {/* ==================== STUDENTS TABLE ==================== */}
+      <div className="teacher-section-header">
+        <h3>Enrolled Students</h3>
+        <button
+          type="button"
+          className="block-secondary-btn"
+          onClick={() => {
+            const rows = semesterStudents.map((st) => [
+              st.name,
+              st.subjectsCount,
+              st.average,
+              st.average !== "-" && Number(st.average) < 70
+                ? "At Risk"
+                : "Passing",
+            ]);
+            exportToCsv(
+              `semester_${semester}_students_report.csv`,
+              ["Student", "Enrolled Subjects", "Average", "Status"],
+              rows
+            );
+          }}
+        >
+          Export Report CSV
+        </button>
+      </div>
+
       <div className="subjects-table-container">
         <table className="subjects-grades-table">
           <thead>

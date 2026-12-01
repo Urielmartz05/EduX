@@ -1,7 +1,15 @@
 import { useState } from "react";
 import "../styles/calendar.css";
 
-function Calendar({ days, hours, events, ShowTime, showSemesterFilter = false }) {
+function Calendar({
+  days,
+  hours,
+  events,
+  ShowTime,
+  showSemesterFilter = false,
+  showMajorFilter = false,
+}) {
+  const [selectedMajor, setSelectedMajor] = useState("all");
   const [selectedSemester, setSelectedSemester] = useState("all");
 
   // Map days to CSS Grid columns
@@ -28,9 +36,18 @@ function Calendar({ days, hours, events, ShowTime, showSemesterFilter = false })
     "": 12,
   };
 
+  const majors = [
+    ...new Set(events.map((e) => e.major).filter(Boolean)),
+  ].sort((a, b) => a.localeCompare(b));
+
+  const majorFilteredEvents =
+    showMajorFilter && selectedMajor !== "all"
+      ? events.filter((e) => e.major === selectedMajor)
+      : events;
+
   const semesters = [
     ...new Set(
-      events
+      majorFilteredEvents
         .map((e) => e.semester)
         .filter((sem) => sem !== undefined && sem !== null)
     ),
@@ -38,8 +55,10 @@ function Calendar({ days, hours, events, ShowTime, showSemesterFilter = false })
 
   const visibleEvents =
     showSemesterFilter && selectedSemester !== "all"
-      ? events.filter((e) => Number(e.semester) === Number(selectedSemester))
-      : events;
+      ? majorFilteredEvents.filter(
+          (e) => Number(e.semester) === Number(selectedSemester)
+        )
+      : majorFilteredEvents;
 
   return (
     <>
@@ -48,27 +67,40 @@ function Calendar({ days, hours, events, ShowTime, showSemesterFilter = false })
           <div className="calendar-header-top">
             <h2>Calendar</h2>
 
-            {showSemesterFilter && (
-              <div className="calendar-semester-filter">
-                <button
-                  type="button"
-                  className={selectedSemester === "all" ? "is-active" : ""}
-                  onClick={() => setSelectedSemester("all")}
-                >
-                  All Semesters
-                </button>
-                {semesters.map((sem) => (
-                  <button
-                    key={sem}
-                    type="button"
-                    className={
-                      Number(selectedSemester) === Number(sem) ? "is-active" : ""
-                    }
-                    onClick={() => setSelectedSemester(sem)}
+            {(showMajorFilter || showSemesterFilter) && (
+              <div className="calendar-filters-bar">
+                {showMajorFilter && (
+                  <select
+                    className="calendar-select"
+                    value={selectedMajor}
+                    onChange={(e) => {
+                      setSelectedMajor(e.target.value);
+                      setSelectedSemester("all");
+                    }}
                   >
-                    Sem {sem}
-                  </button>
-                ))}
+                    <option value="all">All Majors</option>
+                    {majors.map((majorName) => (
+                      <option key={majorName} value={majorName}>
+                        {majorName}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                {showSemesterFilter && (
+                  <select
+                    className="calendar-select"
+                    value={selectedSemester}
+                    onChange={(e) => setSelectedSemester(e.target.value)}
+                  >
+                    <option value="all">All Semesters</option>
+                    {semesters.map((sem) => (
+                      <option key={sem} value={sem}>
+                        Semester {sem}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             )}
           </div>

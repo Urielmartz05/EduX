@@ -60,3 +60,10 @@ export async function UploadTaskSubmission(formData, submissionId = null) {
 
     return data;
 }
+
+
+export async function GetAttendances(query = "") {
+    return apiFetch(`/attendances${query ? `?${query}` : ''}`, {
+        method: 'GET',
+    });
+}

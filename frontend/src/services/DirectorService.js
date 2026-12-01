@@ -225,3 +225,10 @@ export async function DeleteThematicBlock(id) {
 
     return response;
 }
+
+
+export async function GetAttendances(query = "") {
+    return apiFetch(`/attendances${query ? `?${query}` : ''}`, {
+        method: 'GET',
+    });
+}

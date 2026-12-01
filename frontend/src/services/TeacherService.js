@@ -136,3 +136,17 @@ export async function DeleteThematicBlock(id) {
 
     return response;
 }
+
+
+export async function GetAttendances(query = "") {
+    return apiFetch(`/attendances${query ? `?${query}` : ''}`, {
+        method: 'GET',
+    });
+}
+
+export async function SaveAttendance(body) {
+    return apiFetch('/attendances', {
+        method: 'POST',
+        body: JSON.stringify(body),
+    });
+}

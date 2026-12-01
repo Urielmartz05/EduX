@@ -3,6 +3,7 @@ import { FaBookOpen } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useEffect, useState } from "react";
 import { GetStudentData, GetSubjects } from "../../services/StudentService.js";
+import { exportToCsv } from "../../utils/exportCsv.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
 
 import "../../styles/subjects.css";
@@ -112,7 +113,34 @@ function Subjects() {
           </div>
           {/* ==================== SUBJECT GRADES TABLE ==================== */}
           <div className="subjects-grades-section">
-            <h3>Grades</h3>
+            <div className="teacher-section-header">
+              <h3>Grades</h3>
+              <button
+                type="button"
+                className="block-secondary-btn"
+                onClick={() => {
+                  const rows = subjects.map((subject) => {
+                    const grades = studentData?.studentSubjects?.find(
+                      (ss) => ss.subjectId === subject.id
+                    );
+                    return [
+                      subject.subjectName,
+                      Number(grades?.partial1 ?? 0).toFixed(1),
+                      Number(grades?.partial2 ?? 0).toFixed(1),
+                      Number(grades?.partial3 ?? 0).toFixed(1),
+                      Number(grades?.finalGrade ?? 0).toFixed(1),
+                    ];
+                  });
+                  exportToCsv(
+                    "student_grades_report.csv",
+                    ["Subject", "Partial 1", "Partial 2", "Partial 3", "Final"],
+                    rows
+                  );
+                }}
+              >
+                Export Grades CSV
+              </button>
+            </div>
             <div className="subjects-table-container">
               <table className="subjects-grades-table">
                 <thead>

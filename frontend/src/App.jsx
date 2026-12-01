@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { UIProvider } from './context/UIContext.jsx';
 import MainLayout from './components/MainLayout.jsx';
+import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import Settings from './pages/Settings.jsx';
 
@@ -18,6 +19,7 @@ import TeacherSubjectAssignments from './pages/teacher/SubjectAssignments.jsx';
 import TeacherSubjectAnnouncements from './pages/teacher/SubjectAnnouncements.jsx';
 import TeacherSubjectStudents from './pages/teacher/SubjectStudents.jsx';
 import TeacherSubjectBlocks from './pages/teacher/SubjectBlocks.jsx';
+import TeacherSubjectAttendance from './pages/teacher/SubjectAttendance.jsx';
 import TeacherHomework from './pages/teacher/Homework.jsx';
 import TeacherReceivedSubmissions from './pages/teacher/ReceivedSubmissions.jsx';
 import TeacherHomeworkDetail from './pages/teacher/HomeworkDetail.jsx';
@@ -59,7 +61,8 @@ function App() {
       <UIProvider>
         <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Login />} />
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
           <Route element={<MainLayout />}>
             {/* Student routes */}
             <Route path="/dashboard" element={<StudentDashboard />} />
@@ -76,6 +79,7 @@ function App() {
             <Route path="/teacher/subjects/:id/announcements" element={<TeacherSubjectAnnouncements />} />
             <Route path="/teacher/subjects/:id/students" element={<TeacherSubjectStudents />} />
             <Route path="/teacher/subjects/:id/blocks" element={<TeacherSubjectBlocks />} />
+            <Route path="/teacher/subjects/:id/attendance" element={<TeacherSubjectAttendance />} />
             <Route path="/teacher/homework" element={<TeacherHomework />} />
             <Route path="/teacher/homework/submissions" element={<TeacherReceivedSubmissions />} />
             <Route path="/teacher/homework/:id" element={<TeacherHomeworkDetail />} />

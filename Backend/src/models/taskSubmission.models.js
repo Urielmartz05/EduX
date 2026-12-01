@@ -72,6 +72,11 @@ const taskSubmissionSchema = {
         allowNull: true,
         field: 'grade',
     },
+    feedback: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        field: 'feedback',
+    },
 };
 
 export { TaskSubmission, taskSubmissionSchema };

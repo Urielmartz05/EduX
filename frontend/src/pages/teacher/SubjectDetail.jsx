@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaBullhorn, FaLayerGroup, FaTasks, FaUserGraduate } from "react-icons/fa";
+import { FaBullhorn, FaClipboardCheck, FaLayerGroup, FaTasks, FaUserGraduate } from "react-icons/fa";
 import {
   GetStudentSubjects,
   GetSubjects,
@@ -86,6 +86,13 @@ function TeacherSubjectDetail() {
       path: `/teacher/subjects/${id}/blocks`,
       icon: <FaLayerGroup />,
       color: "#f59e0b",
+    },
+    {
+      title: "Attendance",
+      description: "Take daily attendance and export attendance reports.",
+      path: `/teacher/subjects/${id}/attendance`,
+      icon: <FaClipboardCheck />,
+      color: "#06b6d4",
     },
   ];
 
