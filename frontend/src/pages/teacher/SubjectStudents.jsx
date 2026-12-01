@@ -1,5 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
+import {
+  FaChartLine,
+  FaCheck,
+  FaExclamationTriangle,
+  FaFileCsv,
+  FaSearch,
+  FaUsers,
+} from "react-icons/fa";
+import { useUI } from "../../context/UIContext.jsx";
 import {
   GetStudentSubjects,
   GetStudents,
@@ -15,11 +24,14 @@ function TeacherSubjectStudents() {
      1. ROUTER & STATE
      ========================================================= */
   const { id } = useParams();
+  const { showToast } = useUI();
 
   const [subject, setSubject] = useState(null);
   const [enrollments, setEnrollments] = useState([]);
   const [students, setStudents] = useState([]);
   const [gradesDraft, setGradesDraft] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
   const [savingId, setSavingId] = useState(null);
 
   /* =========================================================
@@ -29,6 +41,7 @@ function TeacherSubjectStudents() {
     if (!id) return;
 
     const fetchSubjectStudents = async () => {
+      setLoading(true);
       try {
         const [subjectRes, enrollmentsRes, studentsRes] = await Promise.all([
           GetSubjects(id),
@@ -56,14 +69,17 @@ function TeacherSubjectStudents() {
         setGradesDraft(initialDraft);
       } catch (error) {
         console.error("Error fetching enrolled students:", error);
+        showToast("Could not load enrolled students.", "error");
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchSubjectStudents();
-  }, [id]);
+  }, [id, showToast]);
 
   /* =========================================================
-     3. HANDLERS
+     3. HANDLERS & DERIVED DATA
      ========================================================= */
   const handleGradeChange = (enrollmentId, field, value) => {
     setGradesDraft((prev) => ({
@@ -92,11 +108,76 @@ function TeacherSubjectStudents() {
           item.id === enrollmentId ? { ...item, ...res.data } : item
         )
       );
+      showToast("Grades saved successfully.");
     } catch (error) {
       console.error("Error saving grades:", error);
+      showToast(error.message || "Error saving grades.", "error");
     } finally {
       setSavingId(null);
     }
+  };
+
+  const summary = useMemo(() => {
+    let passing = 0;
+    let atRisk = 0;
+    let gradedSum = 0;
+    let gradedCount = 0;
+
+    enrollments.forEach((en) => {
+      const draft = gradesDraft[en.id];
+      const val =
+        draft && draft.finalGrade !== "" && draft.finalGrade !== undefined
+          ? Number(draft.finalGrade)
+          : null;
+      if (val !== null && !Number.isNaN(val)) {
+        gradedSum += val;
+        gradedCount += 1;
+        if (val >= 70) passing += 1;
+        else atRisk += 1;
+      }
+    });
+
+    return {
+      total: enrollments.length,
+      passing,
+      atRisk,
+      average: gradedCount > 0 ? (gradedSum / gradedCount).toFixed(1) : "—",
+    };
+  }, [enrollments, gradesDraft]);
+
+  const filteredEnrollments = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+    if (!query) return enrollments;
+    return enrollments.filter((en) => {
+      const st = students.find((s) => s.id === en.studentId);
+      const name = st?.user
+        ? `${st.user.firstName} ${st.user.lastName}`.toLowerCase()
+        : `student #${en.studentId}`;
+      const email = (st?.user?.email || "").toLowerCase();
+      return name.includes(query) || email.includes(query);
+    });
+  }, [enrollments, students, searchTerm]);
+
+  const handleExportCsv = () => {
+    const rows = enrollments.map((enrollment) => {
+      const student = students.find((s) => s.id === enrollment.studentId);
+      const draft = gradesDraft[enrollment.id] || {};
+      const studentName = student?.user
+        ? `${student.user.firstName} ${student.user.lastName}`
+        : `Student #${enrollment.studentId}`;
+      return [
+        studentName,
+        draft.partial1 ?? "",
+        draft.partial2 ?? "",
+        draft.partial3 ?? "",
+        draft.finalGrade ?? "",
+      ];
+    });
+    exportToCsv(
+      `${(subject?.subjectName || "subject").replace(/\s+/g, "_")}_grades.csv`,
+      ["Student", "Partial 1", "Partial 2", "Partial 3", "Final"],
+      rows
+    );
   };
 
   /* =========================================================
@@ -121,48 +202,101 @@ function TeacherSubjectStudents() {
                 : "Enrolled Students"}
             </h2>
           </div>
+
+          <div className="subject-detail-meta">
+            <span className="subject-meta-pill">
+              <FaUsers /> {summary.total}{" "}
+              {summary.total === 1 ? "Student" : "Students"}
+            </span>
+            <span className="subject-meta-pill">
+              <FaChartLine /> Class Avg: {summary.average}
+            </span>
+          </div>
         </div>
 
         <BannerSvg variant="detail" className="subject-detail-banner-svg" />
       </div>
 
-      {/* ==================== ENROLLED STUDENTS TABLE ==================== */}
-      <div className="subject-assignments-section">
-        <div className="teacher-section-header">
-          <h3>Enrolled Students</h3>
-          <button
-            type="button"
-            className="block-secondary-btn"
-            onClick={() => {
-              const rows = enrollments.map((enrollment) => {
-                const student = students.find(
-                  (s) => s.id === enrollment.studentId
-                );
-                const draft = gradesDraft[enrollment.id] || {};
-                const studentName = student?.user
-                  ? `${student.user.firstName} ${student.user.lastName}`
-                  : `Student #${enrollment.studentId}`;
-                return [
-                  studentName,
-                  draft.partial1 ?? "",
-                  draft.partial2 ?? "",
-                  draft.partial3 ?? "",
-                  draft.finalGrade ?? "",
-                ];
-              });
-              exportToCsv(
-                `${(subject?.subjectName || "subject").replace(/\s+/g, "_")}_grades.csv`,
-                ["Student", "Partial 1", "Partial 2", "Partial 3", "Final"],
-                rows
-              );
-            }}
-          >
-            Export CSV
-          </button>
+      {/* ==================== KPI SUMMARY ==================== */}
+      <div className="att-kpi-grid">
+        <div className="att-kpi-card">
+          <div>
+            <div className="att-kpi-label">Enrolled</div>
+            <div className="att-kpi-value">{summary.total}</div>
+          </div>
+          <span className="att-kpi-icon is-unmarked">
+            <FaUsers />
+          </span>
         </div>
 
-        {enrollments.length > 0 ? (
-          <div className="subject-table-container">
+        <div className="att-kpi-card">
+          <div>
+            <div className="att-kpi-label">Class Average</div>
+            <div className="att-kpi-value">{summary.average}</div>
+          </div>
+          <span className="att-kpi-icon is-late">
+            <FaChartLine />
+          </span>
+        </div>
+
+        <div className="att-kpi-card">
+          <div>
+            <div className="att-kpi-label">Passing</div>
+            <div className="att-kpi-value">{summary.passing}</div>
+          </div>
+          <span className="att-kpi-icon is-present">
+            <FaCheck />
+          </span>
+        </div>
+
+        <div className="att-kpi-card">
+          <div>
+            <div className="att-kpi-label">At Risk</div>
+            <div className="att-kpi-value">{summary.atRisk}</div>
+          </div>
+          <span className="att-kpi-icon is-absent">
+            <FaExclamationTriangle />
+          </span>
+        </div>
+      </div>
+
+      {/* ==================== TOOLBAR ==================== */}
+      <div className="att-toolbar">
+        <div className="att-toolbar-left">
+          <div className="att-search-wrap">
+            <FaSearch className="att-search-icon" />
+            <input
+              type="text"
+              className="att-search-input"
+              placeholder="Search student..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="att-toolbar-right">
+          <button
+            type="button"
+            className="att-export-btn"
+            disabled={enrollments.length === 0}
+            onClick={handleExportCsv}
+          >
+            <FaFileCsv />
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ==================== ENROLLED STUDENTS TABLE ==================== */}
+      {loading ? (
+        <div className="ui-loading-state">
+          <span className="ui-spinner" />
+          <span>Loading enrolled students...</span>
+        </div>
+      ) : (
+        <div className="subject-table-container">
+          {filteredEnrollments.length > 0 ? (
             <table className="subject-table">
               <thead>
                 <tr>
@@ -176,7 +310,7 @@ function TeacherSubjectStudents() {
                 </tr>
               </thead>
               <tbody>
-                {enrollments.map((enrollment) => {
+                {filteredEnrollments.map((enrollment) => {
                   const student = students.find(
                     (s) => s.id === enrollment.studentId
                   );
@@ -313,13 +447,15 @@ function TeacherSubjectStudents() {
                 })}
               </tbody>
             </table>
-          </div>
-        ) : (
-          <div className="subject-empty-state">
-            No students enrolled in this subject yet.
-          </div>
-        )}
-      </div>
+          ) : (
+            <div className="subject-empty-state">
+              {enrollments.length === 0
+                ? "No students enrolled in this subject yet."
+                : "No students match your search."}
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 }

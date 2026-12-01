@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { FaBook, FaCalendarAlt, FaClock } from "react-icons/fa";
+import {
+  FaBook,
+  FaCalendarAlt,
+  FaClock,
+  FaCommentDots,
+  FaExternalLinkAlt,
+  FaFilePdf,
+} from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
 import {
@@ -19,6 +26,7 @@ function HomeworkDetail() {
 
   const [task, setTask] = useState(null);
   const [submission, setSubmission] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
@@ -28,6 +36,7 @@ function HomeworkDetail() {
 
   useEffect(() => {
     const fetchTasks = async () => {
+      setLoading(true);
       try {
         const [tasksRes, subsRes] = await Promise.all([
           GetTasks(),
@@ -47,6 +56,8 @@ function HomeworkDetail() {
         }
       } catch (error) {
         console.error("Error fetching tasks:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -156,13 +167,25 @@ function HomeworkDetail() {
       </div>
 
       {/* ==================== DESCRIPTION & SUBMISSION ==================== */}
+      {loading ? (
+        <div className="ui-loading-state">
+          <span className="ui-spinner" />
+          <span>Loading assignment...</span>
+        </div>
+      ) : (
       <div className="homework-detail-card">
         <div className="homework-detail-section">
           <h3>Description</h3>
           <p>{taskModel.description}</p>
           {task?.fileUrl && (
-            <p style={{ marginTop: "8px", fontSize: "0.9rem" }}>
-              Attachment:{" "}
+            <div className="teacher-submission-file-box" style={{ marginTop: "6px" }}>
+              <div>
+                <strong>
+                  <FaFilePdf style={{ color: "#dc2626", marginRight: "6px" }} />
+                  Assignment Reference Material
+                </strong>
+                <p>PDF attached by your teacher</p>
+              </div>
               <a
                 href={
                   task.fileUrl.startsWith("http")
@@ -171,11 +194,11 @@ function HomeworkDetail() {
                 }
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: "#2563eb", fontWeight: 600 }}
+                className="teacher-file-link"
               >
-                Open Assignment PDF
+                Open PDF <FaExternalLinkAlt size={12} />
               </a>
-            </p>
+            </div>
           )}
         </div>
 
@@ -185,38 +208,50 @@ function HomeworkDetail() {
           <h3>Your Submission</h3>
           {(submission?.grade !== null && submission?.grade !== undefined) ||
           submission?.feedback ? (
-            <div
-              style={{
-                marginBottom: "14px",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "#f8fafc",
-                border: "1px solid #e2e8f0",
-                display: "flex",
-                flexDirection: "column",
-                gap: "6px",
-              }}
-            >
-              {submission?.grade !== null && submission?.grade !== undefined && (
-                <div>
-                  <strong>Grade: </strong>
-                  <span>{submission.grade} / 100</span>
-                </div>
-              )}
+            <div className="hw-feedback-card">
+              <div className="hw-feedback-header">
+                <span className="hw-feedback-title">
+                  <FaCommentDots style={{ color: "#2563eb" }} />
+                  Evaluation &amp; Teacher Feedback
+                </span>
+                {submission?.grade !== null &&
+                  submission?.grade !== undefined && (
+                    <span
+                      className={`hw-grade-badge ${
+                        Number(submission.grade) >= 70
+                          ? "is-passing"
+                          : "is-risk"
+                      }`}
+                    >
+                      Grade: {submission.grade} / 100
+                    </span>
+                  )}
+              </div>
               {submission?.feedback && (
-                <div>
-                  <strong>Teacher Feedback:</strong>
-                  <p style={{ marginTop: "4px", color: "#475569" }}>
-                    {submission.feedback}
-                  </p>
-                </div>
+                <div className="hw-feedback-body">{submission.feedback}</div>
               )}
             </div>
           ) : null}
 
           {submission?.fileUrl && (
-            <p style={{ marginBottom: "10px", fontSize: "0.9rem" }}>
-              Uploaded file:{" "}
+            <div className="teacher-submission-file-box">
+              <div>
+                <strong>
+                  <FaFilePdf style={{ color: "#2563eb", marginRight: "6px" }} />
+                  Submitted PDF
+                </strong>
+                <p>
+                  {submission.submittedAt
+                    ? `Uploaded on ${new Date(
+                        submission.submittedAt
+                      ).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}`
+                    : "Uploaded successfully"}
+                </p>
+              </div>
               <a
                 href={
                   submission.fileUrl.startsWith("http")
@@ -225,32 +260,17 @@ function HomeworkDetail() {
                 }
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: "#2563eb", fontWeight: 600 }}
+                className="teacher-file-link"
               >
-                Open PDF
+                Open PDF <FaExternalLinkAlt size={12} />
               </a>
-            </p>
-          )}
-          {statusMessage && (
-            <div
-              style={{
-                padding: "10px 14px",
-                marginBottom: "12px",
-                borderRadius: "10px",
-                backgroundColor: "#dcfce7",
-                border: "1px solid #86efac",
-                color: "#166534",
-                fontSize: "0.9rem",
-                fontWeight: 600,
-              }}
-            >
-              {statusMessage}
             </div>
           )}
+          {statusMessage && (
+            <div className="hw-alert is-success">{statusMessage}</div>
+          )}
           {errorMessage && (
-            <p style={{ color: "#b91c1c", fontSize: "0.88rem", marginBottom: "8px", fontWeight: 600 }}>
-              {errorMessage}
-            </p>
+            <div className="hw-alert is-error">{errorMessage}</div>
           )}
           <div className="homework-submission-box">
             <div className="homework-submission-input-group">
@@ -290,6 +310,7 @@ function HomeworkDetail() {
           </div>
         </div>
       </div>
+      )}
     </>
   );
 }

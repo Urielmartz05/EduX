@@ -26,6 +26,7 @@ function TeacherHomeworkDetail() {
   const [student, setStudent] = useState(null);
   const [grade, setGrade] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   /* =========================================================
@@ -33,6 +34,7 @@ function TeacherHomeworkDetail() {
      ========================================================= */
   useEffect(() => {
     const fetchSubmissionDetail = async () => {
+      setLoading(true);
       try {
         const [tasksRes, submissionsRes, studentsRes] = await Promise.all([
           GetTasks(),
@@ -62,6 +64,8 @@ function TeacherHomeworkDetail() {
         setFeedback(currentSub?.feedback ?? "");
       } catch (error) {
         console.error("Error fetching submission detail:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -137,6 +141,12 @@ function TeacherHomeworkDetail() {
       </div>
 
       {/* ==================== 2-COLUMN DETAIL LAYOUT ==================== */}
+      {loading ? (
+        <div className="ui-loading-state">
+          <span className="ui-spinner" />
+          <span>Loading submission details...</span>
+        </div>
+      ) : (
       <div className="teacher-detail-grid">
         {/* Left Card: Assignment Info */}
         <div className="homework-detail-card">
@@ -233,18 +243,11 @@ function TeacherHomeworkDetail() {
                   </label>
                   <textarea
                     id="teacher-feedback-input"
-                    rows="3"
+                    rows="4"
+                    className="teacher-feedback-textarea"
                     placeholder="Write constructive feedback for the student..."
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "10px 12px",
-                      borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
-                      fontFamily: "inherit",
-                      fontSize: "0.92rem",
-                    }}
                   />
 
                   <button
@@ -264,6 +267,7 @@ function TeacherHomeworkDetail() {
           </div>
         </div>
       </div>
+      )}
     </>
   );
 }
