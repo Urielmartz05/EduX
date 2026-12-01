@@ -274,7 +274,7 @@ function Landing() {
             </div>
           </div>
 
-          <aside className="lp-hero-ledger" aria-label="Platform overview">
+          <div className="lp-hero-ledger" aria-label="Platform overview">
             <div className="lp-ledger-row">
               <span className="lp-ledger-key">Portals</span>
               <span className="lp-ledger-val">Student, Teacher, Director, Admin</span>
@@ -291,7 +291,7 @@ function Landing() {
               <span className="lp-ledger-key">Reporting</span>
               <span className="lp-ledger-val">One-click CSV exports</span>
             </div>
-          </aside>
+          </div>
         </div>
       </section>
 
