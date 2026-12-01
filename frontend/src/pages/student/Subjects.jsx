@@ -67,7 +67,11 @@ function Subjects() {
       <div className="subjects-banner">
         <div className="subjects-banner-data">
           <span id="subjects-title">My Subjects</span>
-          <p>Semester: Fall 2023</p>
+          <p>
+            {studentData?.semester
+              ? `Semester ${studentData.semester}`
+              : "Current Semester"}
+          </p>
         </div>
 
         <BannerSvg variant="subjects" className="subjects-banner-svg" />

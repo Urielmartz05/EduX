@@ -21,8 +21,8 @@ export async function apiFetch(endpoint, options = {}) {
     if (response.status === 401 && endpoint !== '/users/auth') {
         localStorage.removeItem('user');
         localStorage.removeItem('token');
-        if (window.location.pathname !== '/') {
-            window.location.replace('/');
+        if (window.location.pathname !== '/login') {
+            window.location.replace('/login');
         }
     }
 
