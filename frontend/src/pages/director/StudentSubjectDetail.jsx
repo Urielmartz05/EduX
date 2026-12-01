@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useUI } from "../../context/UIContext.jsx";
 import {
   GetStudentData,
   GetSubjects,
@@ -12,6 +13,7 @@ import "../../styles/subjectDetail.css";
 
 function DirectorStudentSubjectDetail() {
   const { id, subjectId } = useParams();
+  const { showToast } = useUI();
 
   /* =========================================================
      1. STATE
@@ -80,6 +82,22 @@ function DirectorStudentSubjectDetail() {
   const handleSaveGrades = async () => {
     if (!enrollment?.id) return;
 
+    const values = [
+      gradesDraft.partial1,
+      gradesDraft.partial2,
+      gradesDraft.partial3,
+      gradesDraft.finalGrade,
+    ];
+    for (const val of values) {
+      if (val !== "" && val !== null && val !== undefined) {
+        const num = Number(val);
+        if (Number.isNaN(num) || num < 0 || num > 100) {
+          showToast("Grades must be between 0 and 100.", "error");
+          return;
+        }
+      }
+    }
+
     setSaving(true);
     try {
       const res = await UpdateStudentSubject(enrollment.id, {
@@ -93,8 +111,10 @@ function DirectorStudentSubjectDetail() {
           gradesDraft.finalGrade === "" ? null : Number(gradesDraft.finalGrade),
       });
       setEnrollment((prev) => ({ ...prev, ...res.data }));
+      showToast("Grades saved successfully.");
     } catch (error) {
       console.error("Error saving grades:", error);
+      showToast(error.message || "Error saving grades.", "error");
     } finally {
       setSaving(false);
     }

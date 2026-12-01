@@ -12,14 +12,10 @@ const create = async (req, res) => {
         const studentId = Number(req.body.studentId);
 
         const allSubmissions = await service.findAll();
-        const existingGraded = allSubmissions.find(
-            (sub) =>
-                sub.taskId === taskId &&
-                sub.studentId === studentId &&
-                sub.grade !== null &&
-                sub.grade !== undefined
+        const existing = allSubmissions.find(
+            (sub) => sub.taskId === taskId && sub.studentId === studentId
         );
-        if (existingGraded) {
+        if (existing && existing.grade !== null && existing.grade !== undefined) {
             return res.status(403).json({
                 message: 'This assignment has already been graded and cannot be modified.',
             });
@@ -37,8 +33,15 @@ const create = async (req, res) => {
             payload.submittedAt = new Date();
         }
 
-        const response = await service.create(payload);
-        return res.status(201).json({ message: 'TaskSubmission created successfully', data: response });
+        const response = existing
+            ? await service.update(existing.id, payload)
+            : await service.create(payload);
+        return res.status(existing ? 200 : 201).json({
+            message: existing
+                ? 'TaskSubmission updated successfully'
+                : 'TaskSubmission created successfully',
+            data: response,
+        });
     } catch (error) {
         return res.status(500).json({ message: error.message || error });
     }

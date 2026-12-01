@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
 import {
   DeleteUser,
@@ -18,6 +19,7 @@ function getInitials(firstName, lastName) {
 function AdminRoleUsers() {
   const { role } = useParams();
   const navigate = useNavigate();
+  const { user: authUser } = useAuth();
   const { confirmAction, showToast } = useUI();
 
   const [users, setUsers] = useState([]);
@@ -50,6 +52,10 @@ function AdminRoleUsers() {
   }, [role]);
 
   const handleDeleteUser = async (userId) => {
+    if (authUser?.id === userId) {
+      showToast("You cannot delete your own active account.", "error");
+      return;
+    }
     const confirmed = await confirmAction(
       "Are you sure you want to delete this user?"
     );
@@ -60,6 +66,7 @@ function AdminRoleUsers() {
       showToast("User deleted.");
     } catch (err) {
       console.error("Error deleting user:", err);
+      showToast(err.message || "Error deleting user.", "error");
     }
   };
 

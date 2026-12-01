@@ -7,7 +7,21 @@ class User extends Model {
             tableName: 'users',
             modelName: 'Users',
             timestamps: true,
+            defaultScope: {
+                attributes: { exclude: ['password'] },
+            },
+            scopes: {
+                withPassword: {
+                    attributes: {},
+                },
+            },
         };
+    }
+
+    toJSON() {
+        const values = { ...this.get() };
+        delete values.password;
+        return values;
     }
 
     static associate(models) {
@@ -40,7 +54,7 @@ const userSchema = {
         primaryKey: true,
     },
     email: {
-        type: DataTypes.STRING(40),
+        type: DataTypes.STRING(120),
         allowNull: false,
         unique: true,
         field: 'email',

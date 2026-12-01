@@ -158,16 +158,21 @@ function Subjects() {
                   className="att-export-btn"
                   disabled={subjects.length === 0}
                   onClick={() => {
+                    const formatGrade = (val) =>
+                      val !== null && val !== undefined && val !== ""
+                        ? Number(val).toFixed(1)
+                        : "—";
+
                     const rows = subjects.map((subject) => {
                       const grades = studentData?.studentSubjects?.find(
                         (ss) => ss.subjectId === subject.id
                       );
                       return [
                         subject.subjectName,
-                        Number(grades?.partial1 ?? 0).toFixed(1),
-                        Number(grades?.partial2 ?? 0).toFixed(1),
-                        Number(grades?.partial3 ?? 0).toFixed(1),
-                        Number(grades?.finalGrade ?? 0).toFixed(1),
+                        formatGrade(grades?.partial1),
+                        formatGrade(grades?.partial2),
+                        formatGrade(grades?.partial3),
+                        formatGrade(grades?.finalGrade),
                       ];
                     });
                     exportToCsv(
@@ -198,6 +203,10 @@ function Subjects() {
                     const grades = studentData?.studentSubjects?.find(
                       (ss) => ss.subjectId === subject.id
                     );
+                    const fmt = (val) =>
+                      val !== null && val !== undefined && val !== ""
+                        ? Number(val).toFixed(1)
+                        : "—";
                     return (
                       <tr key={subject.id}>
                         <td className="subjects-grade-name">
@@ -207,12 +216,12 @@ function Subjects() {
                           />
                           {subject.subjectName}
                         </td>
-                        <td>{Number(grades?.partial1 ?? 0).toFixed(1)}</td>
-                        <td>{Number(grades?.partial2 ?? 0).toFixed(1)}</td>
-                        <td>{Number(grades?.partial3 ?? 0).toFixed(1)}</td>
+                        <td>{fmt(grades?.partial1)}</td>
+                        <td>{fmt(grades?.partial2)}</td>
+                        <td>{fmt(grades?.partial3)}</td>
                         <td className="subjects-grade-final">
                           <span className="subjects-grade-pill">
-                            {Number(grades?.finalGrade ?? 0).toFixed(1)}
+                            {fmt(grades?.finalGrade)}
                           </span>
                         </td>
                       </tr>

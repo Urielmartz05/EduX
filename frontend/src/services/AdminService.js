@@ -194,6 +194,13 @@ export async function CreateSchedule(body) {
     });
 }
 
+export async function UpdateSchedule(id, body) {
+    return apiFetch(`/schedules/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+    });
+}
+
 export async function DeleteSchedule(id) {
     return apiFetch(`/schedules/${id}`, { method: 'DELETE' });
 }

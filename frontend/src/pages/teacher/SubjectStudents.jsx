@@ -95,6 +95,17 @@ function TeacherSubjectStudents() {
     const draft = gradesDraft[enrollmentId];
     if (!draft) return;
 
+    const values = [draft.partial1, draft.partial2, draft.partial3, draft.finalGrade];
+    for (const val of values) {
+      if (val !== "" && val !== null && val !== undefined) {
+        const num = Number(val);
+        if (Number.isNaN(num) || num < 0 || num > 100) {
+          showToast("Grades must be between 0 and 100.", "error");
+          return;
+        }
+      }
+    }
+
     setSavingId(enrollmentId);
     try {
       const res = await UpdateStudentSubject(enrollmentId, {

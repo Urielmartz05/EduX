@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FaBookOpen } from "react-icons/fa";
+import { useUI } from "../../context/UIContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import {
   CreateSubject,
@@ -17,6 +18,7 @@ function DirectorSemesterSubjects() {
   const { semester } = useParams();
   const navigate = useNavigate();
   const { user: authUser } = useAuth();
+  const { showToast } = useUI();
   const semesterNum = Number(semester);
 
   /* =========================================================
@@ -92,8 +94,10 @@ function DirectorSemesterSubjects() {
         description: "",
         color: "#3B82F6",
       });
+      showToast("Subject created.");
     } catch (error) {
       console.error("Error creating subject:", error);
+      showToast(error.message || "Error creating subject.", "error");
     }
   };
 

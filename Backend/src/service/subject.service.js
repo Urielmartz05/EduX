@@ -15,6 +15,7 @@ class SubjectService {
             include: [
                 'tasks',
                 'subjectMajors',
+                'studentSubjects',
                 {
                     association: 'teacherSubjects',
                     include: [{ association: 'teacher', include: ['user'] }],
@@ -22,6 +23,10 @@ class SubjectService {
                 'schedules',
                 'announcements',
                 'thematicBlocks',
+            ],
+            order: [
+                ['announcements', 'createdAt', 'DESC'],
+                ['thematicBlocks', 'orderIndex', 'ASC'],
             ],
         });
         return res;
@@ -32,6 +37,7 @@ class SubjectService {
             include: [
                 'tasks',
                 'subjectMajors',
+                'studentSubjects',
                 {
                     association: 'teacherSubjects',
                     include: [{ association: 'teacher', include: ['user'] }],
@@ -39,6 +45,10 @@ class SubjectService {
                 'schedules',
                 'announcements',
                 'thematicBlocks',
+            ],
+            order: [
+                ['announcements', 'createdAt', 'DESC'],
+                ['thematicBlocks', 'orderIndex', 'ASC'],
             ],
         });
         if (!res) {

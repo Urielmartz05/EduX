@@ -30,6 +30,8 @@ function SubjectTasksViewer({ getSubject, getTaskSubmissions }) {
     fetchSubjectTasks();
   }, [id, getSubject, getTaskSubmissions]);
 
+  const enrolledCount = (subject?.studentSubjects || []).length;
+
   const tasks = (subject?.tasks || []).map((task) => {
     const taskSubs = submissions.filter((s) => s.taskId === task.id);
     const submittedCount = taskSubs.filter((s) => s.status).length;
@@ -40,7 +42,7 @@ function SubjectTasksViewer({ getSubject, getTaskSubmissions }) {
     return {
       ...task,
       submittedCount,
-      totalSubs: taskSubs.length,
+      totalSubs: enrolledCount || taskSubs.length,
       isPastDue,
     };
   });

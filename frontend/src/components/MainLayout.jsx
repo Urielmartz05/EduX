@@ -6,6 +6,21 @@ import SideBar from "./SideBar.jsx";
 import DirectorSideBar from "./DirectorSideBar.jsx";
 import AdminSideBar from "./AdminSideBar.jsx";
 
+function getDashboardPath(roleName) {
+  if (roleName === "teacher") return "/teacher/dashboard";
+  if (roleName === "director") return "/director/dashboard";
+  if (roleName === "admin") return "/admin/dashboard";
+  return "/dashboard";
+}
+
+function getRouteRole(pathname) {
+  if (pathname.startsWith("/admin")) return "admin";
+  if (pathname.startsWith("/director")) return "director";
+  if (pathname.startsWith("/teacher")) return "teacher";
+  if (pathname === "/settings") return "shared";
+  return "student";
+}
+
 function MainLayout() {
   const { user, token } = useAuth();
   const location = useLocation();
@@ -16,11 +31,15 @@ function MainLayout() {
     return <Navigate to="/login" replace />;
   }
 
-  const roleName = user?.role?.role?.toLowerCase();
-  const isAdmin =
-    roleName === "admin" || location.pathname.startsWith("/admin");
-  const isDirector =
-    roleName === "director" || location.pathname.startsWith("/director");
+  const roleName = user?.role?.role?.toLowerCase() || "student";
+  const routeRole = getRouteRole(location.pathname);
+
+  if (routeRole !== "shared" && routeRole !== roleName) {
+    return <Navigate to={getDashboardPath(roleName)} replace />;
+  }
+
+  const isAdmin = roleName === "admin";
+  const isDirector = roleName === "director";
 
   const renderSidebar = () => {
     if (isAdmin) return <AdminSideBar />;

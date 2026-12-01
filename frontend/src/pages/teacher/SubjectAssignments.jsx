@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useUI } from "../../context/UIContext.jsx";
-import { CreateTask, GetSubjects } from "../../services/TeacherService.js";
+import {
+  CreateTask,
+  DeleteTask,
+  GetSubjects,
+  UpdateTask,
+} from "../../services/TeacherService.js";
 import { API_BASE_URL } from "../../services/api.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
 import "../../styles/subjectDetail.css";
@@ -12,11 +17,12 @@ function TeacherSubjectAssignments() {
      ========================================================= */
   const { id } = useParams();
   const navigate = useNavigate();
-  const { showToast } = useUI();
+  const { showToast, confirmAction } = useUI();
   const fileInputRef = useRef(null);
 
   const [subject, setSubject] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [editingTaskId, setEditingTaskId] = useState(null);
   const [taskForm, setTaskForm] = useState({
     taskName: "",
     description: "",
@@ -67,11 +73,19 @@ function TeacherSubjectAssignments() {
         formData.append("file", selectedFile);
       }
 
-      const res = await CreateTask(formData);
+      const res = editingTaskId
+        ? await UpdateTask(editingTaskId, formData)
+        : await CreateTask(formData);
+
       setSubject((prev) => ({
         ...prev,
-        tasks: [...(prev?.tasks || []), res.data],
+        tasks: editingTaskId
+          ? (prev?.tasks || []).map((t) =>
+              t.id === editingTaskId ? res.data : t
+            )
+          : [...(prev?.tasks || []), res.data],
       }));
+      setEditingTaskId(null);
       setTaskForm({
         taskName: "",
         description: "",
@@ -83,10 +97,61 @@ function TeacherSubjectAssignments() {
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
-      showToast("Assignment created successfully.");
+      showToast(
+        editingTaskId
+          ? "Assignment updated successfully."
+          : "Assignment created successfully."
+      );
     } catch (error) {
-      console.error("Error creating task:", error);
-      showToast(error.message || "Error creating assignment.", "error");
+      console.error("Error saving task:", error);
+      showToast(error.message || "Error saving assignment.", "error");
+    }
+  };
+
+  const handleStartEdit = (task) => {
+    const dt = task.dueDate ? new Date(task.dueDate) : null;
+    const localDate = dt
+      ? `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(
+          dt.getDate()
+        ).padStart(2, "0")}`
+      : "";
+    const localTime = dt
+      ? `${String(dt.getHours()).padStart(2, "0")}:${String(
+          dt.getMinutes()
+        ).padStart(2, "0")}`
+      : "23:59";
+
+    setEditingTaskId(task.id);
+    setTaskForm({
+      taskName: task.taskName || "",
+      description: task.description || "",
+      dueDate: localDate,
+      dueTime: localTime,
+      thematicBlockId: task.thematicBlockId ? String(task.thematicBlockId) : "",
+    });
+    setSelectedFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleDeleteTask = async (taskId) => {
+    const confirmed = await confirmAction(
+      "Are you sure you want to delete this assignment?"
+    );
+    if (!confirmed) return;
+
+    try {
+      await DeleteTask(taskId);
+      setSubject((prev) => ({
+        ...prev,
+        tasks: (prev?.tasks || []).filter((t) => t.id !== taskId),
+      }));
+      if (editingTaskId === taskId) {
+        setEditingTaskId(null);
+      }
+      showToast("Assignment deleted.");
+    } catch (error) {
+      console.error("Error deleting task:", error);
+      showToast(error.message || "Error deleting assignment.", "error");
     }
   };
 
@@ -214,9 +279,29 @@ function TeacherSubjectAssignments() {
             />
           </div>
 
-          <button type="submit" className="subject-open-btn">
-            Create Assignment
-          </button>
+          <div className="block-item-actions">
+            <button type="submit" className="subject-open-btn">
+              {editingTaskId ? "Save Changes" : "Create Assignment"}
+            </button>
+            {editingTaskId && (
+              <button
+                type="button"
+                className="block-secondary-btn"
+                onClick={() => {
+                  setEditingTaskId(null);
+                  setTaskForm({
+                    taskName: "",
+                    description: "",
+                    dueDate: "",
+                    dueTime: "23:59",
+                    thematicBlockId: "",
+                  });
+                }}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
@@ -283,17 +368,33 @@ function TeacherSubjectAssignments() {
                       </span>
                     </td>
                     <td className="subject-task-action">
-                      <button
-                        type="button"
-                        className="subject-open-btn"
-                        onClick={() =>
-                          navigate("/teacher/homework/submissions", {
-                            state: { subjectId: Number(id), taskId: task.id },
-                          })
-                        }
-                      >
-                        Submissions
-                      </button>
+                      <div className="director-inline-bar director-inline-end">
+                        <button
+                          type="button"
+                          className="subject-open-btn"
+                          onClick={() =>
+                            navigate("/teacher/homework/submissions", {
+                              state: { subjectId: Number(id), taskId: task.id },
+                            })
+                          }
+                        >
+                          Submissions
+                        </button>
+                        <button
+                          type="button"
+                          className="block-secondary-btn"
+                          onClick={() => handleStartEdit(task)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="director-danger-btn"
+                          onClick={() => handleDeleteTask(task.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

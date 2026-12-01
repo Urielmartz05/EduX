@@ -60,6 +60,12 @@ function AdminUserCreate() {
   const handleCreateUser = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (selectedRoleName === "director" && !form.majorId) {
+      setError("Director requires a Major assignment.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -81,11 +87,6 @@ function AdminUserCreate() {
       } else if (selectedRoleName === "teacher") {
         await CreateTeacher({ id: createdUser.id });
       } else if (selectedRoleName === "director") {
-        if (!form.majorId) {
-          setError("Director requires a Major assignment.");
-          setSubmitting(false);
-          return;
-        }
         await CreateDirector({
           id: createdUser.id,
           majorId: Number(form.majorId),

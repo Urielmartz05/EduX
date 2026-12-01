@@ -1,4 +1,4 @@
-import { apiFetch, API_URL } from "./api";
+import { apiFetch, apiMultipart } from "./api";
 
 
 export async function GetStudentData(id) {
@@ -41,24 +41,19 @@ export async function GetTaskSubmissions() {
 
 
 export async function UploadTaskSubmission(formData, submissionId = null) {
-    const token = localStorage.getItem('token');
     const endpoint = submissionId
-        ? `${API_URL}/task-submissions/${submissionId}`
-        : `${API_URL}/task-submissions`;
+        ? `/task-submissions/${submissionId}`
+        : `/task-submissions`;
 
-    const response = await fetch(endpoint, {
-        method: submissionId ? 'PUT' : 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: formData,
+    return apiMultipart(endpoint, submissionId ? 'PUT' : 'POST', formData);
+}
+
+export async function DeleteTaskSubmission(id) {
+    const response = await apiFetch(`/task-submissions/${id}`, {
+        method: 'DELETE',
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || 'Error uploading PDF');
-    }
-
-    return data;
+    return response;
 }
 
 

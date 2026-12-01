@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useUI } from "../../context/UIContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import {
   CreateTeacherSubject,
+  DeleteTeacherSubject,
   GetDirectorData,
   GetSubjects,
   GetTasks,
@@ -14,6 +16,7 @@ import "../../styles/subjectDetail.css";
 function DirectorTeacherDetail() {
   const { id } = useParams();
   const { user: authUser } = useAuth();
+  const { showToast, confirmAction } = useUI();
 
   /* =========================================================
      1. STATE
@@ -68,8 +71,36 @@ function DirectorTeacherDetail() {
         teacherSubjects: [...(prev?.teacherSubjects || []), res.data],
       }));
       setSelectedSubjectId("");
+      showToast("Subject assigned to teacher.");
     } catch (error) {
       console.error("Error assigning subject to teacher:", error);
+      showToast(error.message || "Error assigning subject.", "error");
+    }
+  };
+
+  const handleUnassignSubject = async (subjectId) => {
+    const link = (teacher?.teacherSubjects || []).find(
+      (ts) => ts.subjectId === subjectId
+    );
+    if (!link?.id) return;
+
+    const confirmed = await confirmAction(
+      "Unassign this subject from the teacher?"
+    );
+    if (!confirmed) return;
+
+    try {
+      await DeleteTeacherSubject(link.id);
+      setTeacher((prev) => ({
+        ...prev,
+        teacherSubjects: (prev?.teacherSubjects || []).filter(
+          (ts) => ts.id !== link.id
+        ),
+      }));
+      showToast("Subject unassigned from teacher.");
+    } catch (error) {
+      console.error("Error unassigning subject:", error);
+      showToast(error.message || "Error unassigning subject.", "error");
     }
   };
 
@@ -84,15 +115,16 @@ function DirectorTeacherDetail() {
   const majorSubjects = subjects.filter((s) =>
     (s.subjectMajors || []).some((sm) => sm.majorId === majorId)
   );
-  const assignedSubjects = subjects.filter((s) =>
+  const assignedSubjects = majorSubjects.filter((s) =>
     assignedSubjectIds.includes(s.id)
   );
   const availableSubjects = majorSubjects.filter(
     (s) => !assignedSubjectIds.includes(s.id)
   );
 
+  const majorAssignedIds = assignedSubjects.map((s) => s.id);
   const teacherTasks = tasks.filter((t) =>
-    assignedSubjectIds.includes(t.subjectId)
+    majorAssignedIds.includes(t.subjectId)
   );
 
   /* =========================================================
@@ -155,6 +187,7 @@ function DirectorTeacherDetail() {
                 <th>Subject</th>
                 <th>Description</th>
                 <th>Schedules</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -169,6 +202,15 @@ function DirectorTeacherDetail() {
                           `${sc.dayOfWeek} ${sc.startTime?.slice(0, 5)}-${sc.finishTime?.slice(0, 5)}`
                       )
                       .join(", ") || "-"}
+                  </td>
+                  <td style={{ textAlign: "right" }}>
+                    <button
+                      type="button"
+                      className="director-danger-btn"
+                      onClick={() => handleUnassignSubject(sub.id)}
+                    >
+                      Unassign
+                    </button>
                   </td>
                 </tr>
               ))}

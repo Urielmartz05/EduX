@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { GetStudentData, GetTasks } from "../../services/StudentService.js";
+import {
+  GetStudentData,
+  GetTaskSubmissions,
+  GetTasks,
+} from "../../services/StudentService.js";
 import Calendar from "../../components/Calendar.jsx";
 import "../../styles/homework.css";
 
@@ -30,6 +34,8 @@ function Homework() {
   const { user: authUser } = useAuth();
   const [studentData, setStudentData] = useState(null);
   const [tasks, setTasks] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
+  const [nowMs] = useState(() => Date.now());
 
   /* =========================================================
      3. DATA FETCHING
@@ -56,12 +62,17 @@ function Homework() {
       try {
         const subjectIds =
           studentData?.studentSubjects?.map((ss) => ss.subjectId) || [];
-        const res = await GetTasks();
-        const enrolledTasks = (res.data).filter((task) =>
+        const [res, subsRes] = await Promise.all([
+          GetTasks(),
+          GetTaskSubmissions(),
+        ]);
+        const enrolledTasks = (res.data || []).filter((task) =>
           subjectIds.includes(task.subjectId)
         );
         setTasks(enrolledTasks);
-        console.log("Fetched pending homework tasks:", enrolledTasks);
+        setSubmissions(
+          (subsRes.data || []).filter((s) => s.studentId === studentData.id)
+        );
       } catch (error) {
         console.error("Error fetching pending homework:", error);
       }
@@ -73,22 +84,38 @@ function Homework() {
   /* =========================================================
      4. DERIVED DATA
      ========================================================= */
-  const homework = tasks.map((task) => ({
-    id: task?.id,
-    subject: task?.subject?.subjectName,
-    title: task?.taskName,
-    dueDate: task?.dueDate,
-    day: task?.dueDate
-      ? new Date(task.dueDate).toLocaleDateString("en-US", { weekday: "long" })
-      : "Monday",
-    startTime: task?.dueDate
-      ? `${String(new Date(task.dueDate).getHours()).padStart(2, "0")}:00:00`
-      : "07:00:00",
-    finishTime: task?.dueDate
-      ? `${String(new Date(task.dueDate).getHours() + 1).padStart(2, "0")}:00:00`
-      : "08:00:00",
-    color: task?.subject?.color || "#3B82F6",
-  }));
+  const homework = tasks.map((task) => {
+    const sub = submissions.find((s) => s.taskId === task.id);
+    const isOverdue = task?.dueDate
+      ? new Date(task.dueDate).getTime() < nowMs
+      : false;
+    const statusLabel =
+      sub?.grade !== null && sub?.grade !== undefined
+        ? `Graded (${sub.grade})`
+        : sub?.status
+        ? "Submitted"
+        : isOverdue
+        ? "Overdue"
+        : "Pending";
+
+    return {
+      id: task?.id,
+      subject: task?.subject?.subjectName,
+      title: task?.taskName,
+      dueDate: task?.dueDate,
+      statusLabel,
+      day: task?.dueDate
+        ? new Date(task.dueDate).toLocaleDateString("en-US", { weekday: "long" })
+        : "Monday",
+      startTime: task?.dueDate
+        ? `${String(new Date(task.dueDate).getHours()).padStart(2, "0")}:00:00`
+        : "07:00:00",
+      finishTime: task?.dueDate
+        ? `${String(new Date(task.dueDate).getHours() + 1).padStart(2, "0")}:00:00`
+        : "08:00:00",
+      color: task?.subject?.color || "#3B82F6",
+    };
+  });
 
   /* =========================================================
      5. RENDER
@@ -173,7 +200,7 @@ function Homework() {
                       : "-"}
                   </td>
                   <td>
-                    <span className="homework-status">Pending</span>
+                    <span className="homework-status">{task.statusLabel}</span>
                   </td>
                   <td className="homework-action-cell">
                     <button

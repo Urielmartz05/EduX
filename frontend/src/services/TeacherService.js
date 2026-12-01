@@ -1,4 +1,4 @@
-import { apiFetch, API_URL } from "./api";
+import { apiFetch, apiMultipart } from "./api";
 
 export async function GetTeacherData(id) {
 
@@ -57,22 +57,33 @@ export async function GetTasks() {
 
 export async function CreateTask(body) {
     if (body instanceof FormData) {
-        const token = localStorage.getItem('token');
-        const response = await fetch(`${API_URL}/tasks`, {
-            method: 'POST',
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-            body,
-        });
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.message || 'Error creating task');
-        }
-        return data;
+        return apiMultipart('/tasks', 'POST', body);
     }
 
     const response = await apiFetch('/tasks', {
         method: 'POST',
         body: JSON.stringify(body)
+    });
+
+    return response;
+}
+
+export async function UpdateTask(id, body) {
+    if (body instanceof FormData) {
+        return apiMultipart(`/tasks/${id}`, 'PUT', body);
+    }
+
+    const response = await apiFetch(`/tasks/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(body)
+    });
+
+    return response;
+}
+
+export async function DeleteTask(id) {
+    const response = await apiFetch(`/tasks/${id}`, {
+        method: 'DELETE'
     });
 
     return response;
@@ -148,5 +159,18 @@ export async function SaveAttendance(body) {
     return apiFetch('/attendances', {
         method: 'POST',
         body: JSON.stringify(body),
+    });
+}
+
+export async function UpdateAnnouncement(id, body) {
+    return apiFetch(`/announcements/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+    });
+}
+
+export async function DeleteAnnouncement(id) {
+    return apiFetch(`/announcements/${id}`, {
+        method: 'DELETE',
     });
 }

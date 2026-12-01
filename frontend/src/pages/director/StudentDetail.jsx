@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FaBookOpen, FaFilePdf } from "react-icons/fa";
+import { useUI } from "../../context/UIContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import {
   CreateStudentSubject,
+  DeleteStudentSubject,
   GetDirectorData,
   GetStudentData,
   GetSubjects,
@@ -17,6 +19,7 @@ function DirectorStudentDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user: authUser } = useAuth();
+  const { showToast, confirmAction } = useUI();
 
   /* =========================================================
      1. STATE
@@ -70,8 +73,32 @@ function DirectorStudentDetail() {
         studentSubjects: [...(prev?.studentSubjects || []), res.data],
       }));
       setSelectedSubjectId("");
+      showToast("Student enrolled in subject.");
     } catch (error) {
       console.error("Error enrolling student:", error);
+      showToast(error.message || "Error enrolling student.", "error");
+    }
+  };
+
+  const handleUnenrollSubject = async (e, enrollmentId) => {
+    e.stopPropagation();
+    const confirmed = await confirmAction(
+      "Remove this subject from the student's enrollment?"
+    );
+    if (!confirmed) return;
+
+    try {
+      await DeleteStudentSubject(enrollmentId);
+      setStudent((prev) => ({
+        ...prev,
+        studentSubjects: (prev?.studentSubjects || []).filter(
+          (ss) => ss.id !== enrollmentId
+        ),
+      }));
+      showToast("Student unenrolled from subject.");
+    } catch (error) {
+      console.error("Error unenrolling student:", error);
+      showToast(error.message || "Error unenrolling student.", "error");
     }
   };
 
@@ -254,9 +281,18 @@ function DirectorStudentDetail() {
                 <h3>{card.name}</h3>
                 <span className="subject-id">{card.period}</span>
               </div>
-              <span className="subject-card-link">
-                Final: {card.finalGrade}
-              </span>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginTop: "6px" }}>
+                <span className="subject-card-link">
+                  Final: {card.finalGrade}
+                </span>
+                <button
+                  type="button"
+                  className="director-danger-btn"
+                  onClick={(e) => handleUnenrollSubject(e, card.enrollmentId)}
+                >
+                  Unenroll
+                </button>
+              </div>
             </div>
           </div>
         ))}

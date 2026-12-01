@@ -8,6 +8,7 @@ import {
   GetSchedules,
   GetSubjectMajors,
   GetSubjects,
+  UpdateSchedule,
 } from "../../services/AdminService.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
 import Calendar from "../../components/Calendar.jsx";
@@ -121,20 +122,43 @@ function AdminMajorSchedules() {
     }));
   };
 
+  const [editingScheduleId, setEditingScheduleId] = useState(null);
+
   const handleAddSchedule = async (e) => {
     e.preventDefault();
     if (!form.subjectId) return;
 
+    if (form.finishTime <= form.startTime) {
+      showToast("Finish time must be after start time.", "error");
+      return;
+    }
+
     try {
-      const res = await CreateSchedule({
-        subjectId: Number(form.subjectId),
-        dayOfWeek: form.dayOfWeek,
-        startTime: form.startTime,
-        finishTime: form.finishTime,
-      });
-      setSchedules((prev) => [...prev, res.data]);
+      if (editingScheduleId) {
+        const res = await UpdateSchedule(editingScheduleId, {
+          subjectId: Number(form.subjectId),
+          dayOfWeek: form.dayOfWeek,
+          startTime: form.startTime,
+          finishTime: form.finishTime,
+        });
+        setSchedules((prev) =>
+          prev.map((sc) => (sc.id === editingScheduleId ? res.data : sc))
+        );
+        setEditingScheduleId(null);
+        showToast("Schedule block updated.");
+      } else {
+        const res = await CreateSchedule({
+          subjectId: Number(form.subjectId),
+          dayOfWeek: form.dayOfWeek,
+          startTime: form.startTime,
+          finishTime: form.finishTime,
+        });
+        setSchedules((prev) => [...prev, res.data]);
+        showToast("Schedule block added.");
+      }
     } catch (err) {
-      console.error("Error creating schedule:", err);
+      console.error("Error saving schedule:", err);
+      showToast(err.message || "Error saving schedule block.", "error");
     }
   };
 
@@ -313,9 +337,20 @@ function AdminMajorSchedules() {
             </div>
           </div>
 
-          <button type="submit" className="subject-open-btn">
-            Add Schedule
-          </button>
+          <div className="block-item-actions">
+            <button type="submit" className="subject-open-btn">
+              {editingScheduleId ? "Save Changes" : "Add Schedule"}
+            </button>
+            {editingScheduleId && (
+              <button
+                type="button"
+                className="block-secondary-btn"
+                onClick={() => setEditingScheduleId(null)}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
@@ -367,13 +402,31 @@ function AdminMajorSchedules() {
                       <td>{sc.startTime?.slice(0, 5)}</td>
                       <td>{sc.finishTime?.slice(0, 5)}</td>
                       <td className="subject-task-action">
-                        <button
-                          type="button"
-                          className="director-danger-btn"
-                          onClick={() => handleDeleteSchedule(sc.id)}
-                        >
-                          Delete
-                        </button>
+                        <div className="director-inline-bar director-inline-end">
+                          <button
+                            type="button"
+                            className="block-secondary-btn"
+                            onClick={() => {
+                              setEditingScheduleId(sc.id);
+                              setForm((prev) => ({
+                                ...prev,
+                                subjectId: String(sc.subjectId),
+                                dayOfWeek: sc.dayOfWeek,
+                                startTime: sc.startTime,
+                                finishTime: sc.finishTime,
+                              }));
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="director-danger-btn"
+                            onClick={() => handleDeleteSchedule(sc.id)}
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

@@ -31,6 +31,11 @@ class Student extends Model {
             as: 'taskSubmissions',
             foreignKey: 'studentId',
         });
+
+        this.hasMany(models.Attendance, {
+            as: 'attendances',
+            foreignKey: 'studentId',
+        });
     }
 }
 

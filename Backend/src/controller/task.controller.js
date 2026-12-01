@@ -50,6 +50,17 @@ const getById = async (req, res) => {
 const update = async (req, res) => {
     try {
         const payload = { ...req.body };
+        if (payload.subjectId !== undefined) {
+            payload.subjectId = Number(payload.subjectId);
+        }
+        if (payload.thematicBlockId !== undefined) {
+            payload.thematicBlockId = payload.thematicBlockId
+                ? Number(payload.thematicBlockId)
+                : null;
+        }
+        if (payload.dueDate === '') {
+            payload.dueDate = null;
+        }
         if (req.file) {
             payload.fileUrl = `/pdfs/${req.file.filename}`;
         }

@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
 import {
   CreateDirector,
   CreateStudent,
   CreateTeacher,
+  DeleteDirector,
+  DeleteStudent,
+  DeleteTeacher,
   DeleteUser,
   GetDirectors,
   GetMajors,
@@ -22,6 +26,7 @@ import "../../styles/subjectDetail.css";
 function AdminUserDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user: authUser, updateSessionUser } = useAuth();
   const { confirmAction, showToast } = useUI();
 
   /* =========================================================
@@ -102,9 +107,15 @@ function AdminUserDetail() {
 
   const handleSaveUser = async (e) => {
     e.preventDefault();
-    setSaving(true);
     setStatusMsg("");
     setErrorMsg("");
+
+    if (selectedRoleName === "director" && !form.majorId) {
+      setErrorMsg("Director requires a Major assignment.");
+      return;
+    }
+
+    setSaving(true);
 
     try {
       const payload = {
@@ -119,6 +130,22 @@ function AdminUserDetail() {
 
       const updatedUserRes = await UpdateUser(id, payload);
       setUserRecord(updatedUserRes.data);
+      if (authUser?.id === Number(id)) {
+        updateSessionUser(updatedUserRes.data);
+      }
+
+      if (selectedRoleName !== "student" && existingStudent) {
+        await DeleteStudent(id);
+        setExistingStudent(null);
+      }
+      if (selectedRoleName !== "teacher" && existingTeacher) {
+        await DeleteTeacher(id);
+        setExistingTeacher(null);
+      }
+      if (selectedRoleName !== "director" && existingDirector) {
+        await DeleteDirector(id);
+        setExistingDirector(null);
+      }
 
       if (selectedRoleName === "student") {
         const studentBody = {
@@ -138,11 +165,6 @@ function AdminUserDetail() {
           setExistingTeacher(tcRes.data);
         }
       } else if (selectedRoleName === "director") {
-        if (!form.majorId) {
-          setErrorMsg("Director requires a Major assignment.");
-          setSaving(false);
-          return;
-        }
         const directorBody = { majorId: Number(form.majorId) };
         if (existingDirector) {
           const drRes = await UpdateDirector(id, directorBody);

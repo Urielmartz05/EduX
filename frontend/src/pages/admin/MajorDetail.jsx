@@ -4,7 +4,9 @@ import { FaCalendarAlt, FaLayerGroup } from "react-icons/fa";
 import { useUI } from "../../context/UIContext.jsx";
 import {
   CreateDirector,
+  DeleteDirector,
   DeleteMajor,
+  DeleteTeacher,
   GetDirectors,
   GetMajor,
   GetRoles,
@@ -128,16 +130,38 @@ function AdminMajorDetail() {
       }
 
       const existingDir = directors.find((d) => d.id === uid);
+      if (currentDirector && currentDirector.id !== uid) {
+        await DeleteDirector(currentDirector.id);
+      }
+
       if (existingDir) {
         await UpdateDirector(uid, { majorId: Number(id) });
       } else {
         await CreateDirector({ id: uid, majorId: Number(id) });
       }
 
+      await DeleteTeacher(uid).catch(() => {});
       await loadMajorDetail();
+      showToast("Director assigned to major.");
     } catch (err) {
       console.error("Error assigning director:", err);
       setErrorMsg(err.message || "Error assigning director");
+    }
+  };
+
+  const handleUnassignDirector = async () => {
+    if (!currentDirector?.id) return;
+    const confirmed = await confirmAction(
+      "Remove the currently assigned director from this major?"
+    );
+    if (!confirmed) return;
+    try {
+      await DeleteDirector(currentDirector.id);
+      await loadMajorDetail();
+      showToast("Director removed from major.");
+    } catch (err) {
+      console.error("Error removing director:", err);
+      showToast(err.message || "Error removing director.", "error");
     }
   };
 
@@ -268,6 +292,14 @@ function AdminMajorDetail() {
                     {currentDirectorUser.email}
                   </div>
                 </div>
+                <button
+                  type="button"
+                  className="director-danger-btn"
+                  style={{ marginLeft: "auto" }}
+                  onClick={handleUnassignDirector}
+                >
+                  Unassign
+                </button>
               </div>
             )}
             <form

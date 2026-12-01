@@ -221,6 +221,16 @@ function TeacherReceivedSubmissions() {
           <div className="homework-split-sidebar">
             <div className="homework-split-sidebar-header">
               <h3>Assignments</h3>
+              <button
+                type="button"
+                className="block-secondary-btn"
+                onClick={() => {
+                  setSelectedSubjectId(null);
+                  setSelectedTaskId(null);
+                }}
+              >
+                All Subjects
+              </button>
             </div>
 
             <div className="homework-split-task-list">

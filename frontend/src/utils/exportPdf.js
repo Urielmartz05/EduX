@@ -173,8 +173,15 @@ export function exportGradeReportPdf({
 
   // Compute summary stats
   const numericFinals = rows
+    .filter(
+      (r) =>
+        r.finalGrade !== null &&
+        r.finalGrade !== undefined &&
+        r.finalGrade !== "" &&
+        r.finalGrade !== "-"
+    )
     .map((r) => Number(r.finalGrade))
-    .filter((v) => !Number.isNaN(v) && v > 0);
+    .filter((v) => !Number.isNaN(v));
   const average = numericFinals.length
     ? (
         numericFinals.reduce((sum, v) => sum + v, 0) / numericFinals.length

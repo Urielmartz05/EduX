@@ -6,7 +6,11 @@ import {
   FaClock,
 } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { GetStudentData, GetSubjects } from "../../services/StudentService.js";
+import {
+  GetAttendances,
+  GetStudentData,
+  GetSubjects,
+} from "../../services/StudentService.js";
 import Calendar from "../../components/Calendar.jsx";
 import "../../styles/dashboard.css";
 
@@ -33,6 +37,7 @@ function Dashboard() {
   const { user: authUser } = useAuth();
   const [studentData, setStudentData] = useState(null);
   const [subjects, setSubjects] = useState([]);
+  const [attendances, setAttendances] = useState([]);
 
   /* =========================================================
      3. DATA FETCHING
@@ -42,9 +47,12 @@ function Dashboard() {
 
     const fetchStudentData = async () => {
       try {
-        const res = await GetStudentData(authUser.id);
+        const [res, attRes] = await Promise.all([
+          GetStudentData(authUser.id),
+          GetAttendances(`studentId=${authUser.id}`),
+        ]);
         setStudentData(res.data);
-        console.log("Fetched student data:", res.data);
+        setAttendances(attRes.data || []);
       } catch (error) {
         console.error("Error fetching student data:", error);
       }
@@ -75,25 +83,41 @@ function Dashboard() {
      4. HELPER FUNCTIONS
      ========================================================= */
   function getGPA() {
+    const courseGrades = (studentData?.studentSubjects || [])
+      .map((ss) => ss.finalGrade)
+      .filter((g) => g !== null && g !== undefined && g !== "");
+    if (courseGrades.length > 0) {
+      const sum = courseGrades.reduce((acc, g) => acc + Number(g), 0);
+      return (sum / courseGrades.length).toFixed(1);
+    }
+
     const grades =
       studentData?.taskSubmissions?.filter(
         (sub) => sub.grade !== null && sub.grade !== undefined
       ) || [];
     const sum = grades.reduce((acc, sub) => acc + Number(sub.grade), 0);
     const averageGPA = grades.length ? sum / grades.length : 0;
-    return averageGPA.toFixed(2);
+    return averageGPA.toFixed(1);
   }
 
   function getUpcomingTasks() {
-    const task =
-      studentData?.taskSubmissions?.filter((sub) => sub.status === false) || [];
-    return task.length;
+    const submittedTaskIds = new Set(
+      (studentData?.taskSubmissions || [])
+        .filter((sub) => sub.status === true)
+        .map((sub) => sub.taskId)
+    );
+    const allCourseTasks = subjects.flatMap((s) => s.tasks || []);
+    return allCourseTasks.filter((t) => !submittedTaskIds.has(t.id)).length;
   }
 
   function getCompletedTasks() {
     const task =
       studentData?.taskSubmissions?.filter((sub) => sub.status === true) || [];
     return task.length;
+  }
+
+  function getAbsencesCount() {
+    return attendances.filter((a) => a.status === "absent").length;
   }
 
   /* =========================================================
@@ -130,7 +154,7 @@ function Dashboard() {
       accent: "#10b981",
     },
     absences: {
-      value: 2,
+      value: getAbsencesCount(),
       label: "Absences",
       icon: <FaCalendarTimes />,
       accent: "#ef4444",
@@ -141,7 +165,7 @@ function Dashboard() {
     Name: authUser ? `${authUser.firstName} ${authUser.lastName}` : "-",
     Semester: studentData?.semester ?? "-",
     Career: studentData?.major?.majorName || studentData?.majorName || "-",
-    Id: studentData?.enrollmentNumber || studentData?.id || authUser?.id || "-",
+    Id: studentData?.id || authUser?.id || "-",
   };
 
   /* =========================================================

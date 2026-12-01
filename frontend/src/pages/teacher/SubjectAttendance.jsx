@@ -26,6 +26,14 @@ import { exportAttendanceReportPdf } from "../../utils/exportPdf.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
 import "../../styles/subjectDetail.css";
 
+function getLocalIsoDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 function shiftIsoDate(isoDate, deltaDays) {
   const [y, m, d] = isoDate.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
@@ -42,9 +50,7 @@ function TeacherSubjectAttendance() {
   const [attendances, setAttendances] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedDate, setSelectedDate] = useState(() =>
-    new Date().toISOString().slice(0, 10)
-  );
+  const [selectedDate, setSelectedDate] = useState(() => getLocalIsoDate());
   const [savingStudentId, setSavingStudentId] = useState(null);
   const [markingAll, setMarkingAll] = useState(false);
 
@@ -244,7 +250,7 @@ function TeacherSubjectAttendance() {
     });
   };
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = getLocalIsoDate();
 
   return (
     <>

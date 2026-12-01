@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useUI } from "../../context/UIContext.jsx";
 import {
+  CreateStudentSubject,
   CreateTeacherSubject,
   DeleteStudentSubject,
   DeleteTeacherSubject,
@@ -31,6 +32,8 @@ function DirectorSubjectMembers() {
   const [students, setStudents] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [selectedTeacherId, setSelectedTeacherId] = useState("");
+  const [selectedStudentId, setSelectedStudentId] = useState("");
+  const [enrollPeriod, setEnrollPeriod] = useState("2026-1");
 
   /* =========================================================
      2. DATA FETCHING
@@ -209,6 +212,62 @@ function DirectorSubjectMembers() {
             </select>
             <button type="submit" className="subject-open-btn">
               Assign Teacher
+            </button>
+          </form>
+        </div>
+      )}
+
+      {students.filter((s) => !enrollments.some((en) => en.studentId === s.id))
+        .length > 0 && (
+        <div className="subject-info-card">
+          <h3>Enroll Student</h3>
+          <form
+            className="director-inline-bar"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!selectedStudentId) return;
+              try {
+                const res = await CreateStudentSubject({
+                  studentId: Number(selectedStudentId),
+                  subjectId: Number(id),
+                  period: enrollPeriod.trim() || "2026-1",
+                });
+                setEnrollments((prev) => [...prev, res.data]);
+                setSelectedStudentId("");
+                showToast("Student enrolled.");
+              } catch (err) {
+                console.error("Error enrolling student:", err);
+                showToast(err.message || "Error enrolling student.", "error");
+              }
+            }}
+          >
+            <select
+              className="director-select"
+              value={selectedStudentId}
+              onChange={(e) => setSelectedStudentId(e.target.value)}
+              required
+            >
+              <option value="">Select a student to enroll...</option>
+              {students
+                .filter((s) => !enrollments.some((en) => en.studentId === s.id))
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.user
+                      ? `${s.user.firstName} ${s.user.lastName} (Sem ${s.semester})`
+                      : `Student #${s.id}`}
+                  </option>
+                ))}
+            </select>
+            <input
+              type="text"
+              className="director-input"
+              style={{ maxWidth: "140px" }}
+              placeholder="Period"
+              value={enrollPeriod}
+              onChange={(e) => setEnrollPeriod(e.target.value)}
+            />
+            <button type="submit" className="subject-open-btn">
+              Enroll Student
             </button>
           </form>
         </div>

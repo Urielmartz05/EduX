@@ -77,11 +77,16 @@ function TeacherHomeworkDetail() {
      ========================================================= */
   const handleSaveGrade = async () => {
     if (!submission?.id || grade === "" || grade === undefined) return;
+    const numericGrade = Number(grade);
+    if (Number.isNaN(numericGrade) || numericGrade < 0 || numericGrade > 100) {
+      showToast("Grade must be between 0 and 100.", "error");
+      return;
+    }
 
     setSaving(true);
     try {
       const res = await UpdateTaskSubmission(submission.id, {
-        grade: Number(grade),
+        grade: numericGrade,
         feedback: feedback.trim(),
         status: true,
       });
@@ -180,6 +185,23 @@ function TeacherHomeworkDetail() {
                   : "Pending"}
               </strong>
             </div>
+            {task?.fileUrl && (
+              <div className="teacher-detail-meta-row">
+                <span>Reference PDF</span>
+                <a
+                  href={
+                    task.fileUrl.startsWith("http")
+                      ? task.fileUrl
+                      : `${API_BASE_URL}${task.fileUrl}`
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  className="teacher-file-link"
+                >
+                  Open PDF <FaExternalLinkAlt />
+                </a>
+              </div>
+            )}
           </div>
         </div>
 

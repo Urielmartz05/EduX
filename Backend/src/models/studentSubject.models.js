@@ -58,22 +58,22 @@ const studentSubjectSchema = {
         field: 'period',
     },
     partial1: {
-        type: DataTypes.DECIMAL(4, 2),
+        type: DataTypes.DECIMAL(5, 2),
         allowNull: true,
         field: 'partial_1',
     },
     partial2: {
-        type: DataTypes.DECIMAL(4, 2),
+        type: DataTypes.DECIMAL(5, 2),
         allowNull: true,
         field: 'partial_2',
     },
     partial3: {
-        type: DataTypes.DECIMAL(4, 2),
+        type: DataTypes.DECIMAL(5, 2),
         allowNull: true,
         field: 'partial_3',
     },
     finalGrade: {
-        type: DataTypes.DECIMAL(4, 2),
+        type: DataTypes.DECIMAL(5, 2),
         allowNull: true,
         field: 'final_grade',
     },

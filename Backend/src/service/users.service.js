@@ -9,15 +9,18 @@ class UsersService {
 
     async create(data) {
         const payload = { ...data };
-        if (payload.password) {
-            payload.password = await bcrypt.hash(payload.password, 10);
+        const rawPassword = typeof payload.password === 'string' ? payload.password.trim() : '';
+        if (rawPassword && !BCRYPT_PREFIX.test(rawPassword)) {
+            payload.password = await bcrypt.hash(rawPassword, 10);
+        } else if (!rawPassword) {
+            delete payload.password;
         }
         const res = await models.Users.create(payload);
-        return res;
+        return this.findOne(res.id);
     }
 
     async auth(data) {
-        const user = await models.Users.findOne({
+        const user = await models.Users.scope('withPassword').findOne({
             where: {
                 email: data.email,
             },
@@ -65,13 +68,16 @@ class UsersService {
     async update(id, data) {
         const user = await this.findOne(id);
         const payload = { ...data };
-        if (payload.password) {
-            payload.password = await bcrypt.hash(payload.password, 10);
+        const rawPassword = typeof payload.password === 'string' ? payload.password.trim() : '';
+        if (rawPassword) {
+            payload.password = BCRYPT_PREFIX.test(rawPassword)
+                ? rawPassword
+                : await bcrypt.hash(rawPassword, 10);
         } else {
             delete payload.password;
         }
-        const res = await user.update(payload);
-        return res;
+        await user.update(payload);
+        return this.findOne(id);
     }
 
     async destroy(id) {

@@ -12,6 +12,7 @@ import {
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
 import {
+  DeleteTaskSubmission,
   GetTaskSubmissions,
   GetTasks,
   UploadTaskSubmission,
@@ -23,7 +24,7 @@ import "../../styles/homeworkDetail.css";
 function HomeworkDetail() {
   const { id } = useParams();
   const { user: authUser } = useAuth();
-  const { showToast } = useUI();
+  const { showToast, confirmAction } = useUI();
 
   const [task, setTask] = useState(null);
   const [submission, setSubmission] = useState(null);
@@ -112,6 +113,29 @@ function HomeworkDetail() {
     }
   };
 
+  const handleDeleteSubmission = async () => {
+    if (!submission?.id || isGraded) return;
+    const confirmed = await confirmAction(
+      "Are you sure you want to withdraw and delete your submission?"
+    );
+    if (!confirmed) return;
+
+    setUploading(true);
+    setErrorMessage("");
+    setStatusMessage("");
+    try {
+      await DeleteTaskSubmission(submission.id);
+      setSubmission(null);
+      setStatusMessage("Submission withdrawn.");
+      showToast("Submission deleted.");
+    } catch (error) {
+      console.error("Error deleting submission:", error);
+      setErrorMessage(error.message || "Error deleting submission.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   /* =========================================================
      DERIVED ASSIGNMENT DATA
      ========================================================= */
@@ -182,6 +206,13 @@ function HomeworkDetail() {
         <div className="ui-loading-state">
           <span className="ui-spinner" />
           <span>Loading assignment...</span>
+        </div>
+      ) : !task ? (
+        <div className="homework-detail-card">
+          <div className="homework-detail-section">
+            <h3>Assignment Not Found</h3>
+            <p>This assignment may have been removed or does not exist.</p>
+          </div>
         </div>
       ) : (
       <div className="homework-detail-card">
@@ -275,6 +306,16 @@ function HomeworkDetail() {
               >
                 Open PDF <FaExternalLinkAlt size={12} />
               </a>
+              {!isGraded && (
+                <button
+                  type="button"
+                  className="director-danger-btn"
+                  disabled={uploading}
+                  onClick={handleDeleteSubmission}
+                >
+                  Withdraw
+                </button>
+              )}
             </div>
           )}
           {statusMessage && (

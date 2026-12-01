@@ -37,14 +37,14 @@ const directorSchema = {
 
     majorId: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true,
         field: 'major_id',
         references: {
             model: 'majors',
             key: 'id',
         },
         onUpdate: 'CASCADE',
-        onDelete: 'RESTRICT',
+        onDelete: 'SET NULL',
     },
 };
 

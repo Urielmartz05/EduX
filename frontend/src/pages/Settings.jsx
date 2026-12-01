@@ -18,6 +18,10 @@ function Settings() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!user?.id) return;
+    if (!firstName.trim() || !lastName.trim() || !email.trim()) {
+      showToast("First name, last name, and email are required.", "error");
+      return;
+    }
     setSavingProfile(true);
     try {
       const res = await apiFetch(`/users/${user.id}`, {

@@ -8,7 +8,7 @@ import { apiFetch } from "../services/api.js";
 
 function Header({ onToggleSidebar }) {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [announcements, setAnnouncements] = useState([]);
@@ -21,7 +21,28 @@ function Header({ onToggleSidebar }) {
       setLoadingNotes(true);
       try {
         const res = await apiFetch("/announcements", { method: "GET" });
-        setAnnouncements((res.data || []).slice(0, 5));
+        let list = res.data || [];
+        const roleName = user?.role?.role?.toLowerCase();
+
+        if (roleName === "student" && user?.id) {
+          const studRes = await apiFetch(`/students/${user.id}`, {
+            method: "GET",
+          });
+          const mySubjectIds = new Set(
+            (studRes.data?.studentSubjects || []).map((ss) => ss.subjectId)
+          );
+          list = list.filter((a) => mySubjectIds.has(a.subjectId));
+        } else if (roleName === "teacher" && user?.id) {
+          const teachRes = await apiFetch(`/teachers/${user.id}`, {
+            method: "GET",
+          });
+          const mySubjectIds = new Set(
+            (teachRes.data?.teacherSubjects || []).map((ts) => ts.subjectId)
+          );
+          list = list.filter((a) => mySubjectIds.has(a.subjectId));
+        }
+
+        setAnnouncements(list.slice(0, 5));
       } catch (err) {
         console.error("Error fetching notifications:", err);
       } finally {

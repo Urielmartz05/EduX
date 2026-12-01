@@ -7,19 +7,25 @@ class TeacherSubjectService {
 
     async create(data) {
         const res = await models.TeacherSubject.create(data);
-        return res;
+        return this.findOne(res.id);
     }
 
     async findAll() {
         const res = await models.TeacherSubject.findAll({
-            include: ['teacher', 'subject'],
+            include: [
+                { association: 'teacher', include: ['user'] },
+                'subject',
+            ],
         });
         return res;
     }
 
     async findOne(id) {
         const res = await models.TeacherSubject.findByPk(id, {
-            include: ['teacher', 'subject'],
+            include: [
+                { association: 'teacher', include: ['user'] },
+                'subject',
+            ],
         });
         if (!res) {
             throw new Error('TeacherSubject not found');

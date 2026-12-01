@@ -13,6 +13,7 @@ class AnnouncementService {
     async findAll() {
         const res = await models.Announcement.findAll({
             include: ['subject'],
+            order: [['createdAt', 'DESC']],
         });
         return res;
     }

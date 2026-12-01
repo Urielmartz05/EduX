@@ -6,9 +6,11 @@ function Calendar({
   hours,
   events,
   ShowTime,
+  showTime,
   showSemesterFilter = false,
   showMajorFilter = false,
 }) {
+  const displayTime = ShowTime ?? showTime ?? true;
   const [selectedMajor, setSelectedMajor] = useState("all");
   const [selectedSemester, setSelectedSemester] = useState("all");
 
@@ -34,6 +36,15 @@ function Calendar({
     "15:00:00": 10,
     "16:00:00": 11,
     "": 12,
+  };
+
+  const resolveRow = (timeStr, fallback) => {
+    if (hoursPositions[timeStr]) return hoursPositions[timeStr];
+    const hourNum = Number((timeStr || "").slice(0, 2));
+    if (Number.isNaN(hourNum)) return fallback;
+    if (hourNum < 7) return 2;
+    if (hourNum > 16) return 11;
+    return hourNum - 5;
   };
 
   const majors = [
@@ -127,33 +138,40 @@ function Calendar({
           </>
 
           {/* Events positioned on the grid */}
-          {visibleEvents.map((event, index) => {
-            const start = event.startTime ? event.startTime.slice(0, 5) : "";
-            const finish = event.finishTime ? event.finishTime.slice(0, 5) : "";
-            const timeRange =
-              start && finish ? `${start} - ${finish}` : event.subject || "";
+          {visibleEvents
+            .filter((event) => Boolean(daysPositions[event.day]))
+            .map((event, index) => {
+              const start = event.startTime ? event.startTime.slice(0, 5) : "";
+              const finish = event.finishTime ? event.finishTime.slice(0, 5) : "";
+              const timeRange =
+                start && finish ? `${start} - ${finish}` : event.subject || "";
+              const startRow = resolveRow(event.startTime, 2);
+              const finishRow = Math.max(
+                startRow + 1,
+                resolveRow(event.finishTime, startRow + 1)
+              );
 
-            return (
-              <div
-                key={index}
-                className="calendar-event"
-                style={{
-                  gridColumn: daysPositions[event.day],
-                  gridRow: `${hoursPositions[event.startTime]} / ${hoursPositions[event.finishTime]}`,
-                  backgroundColor: `${event.color}20`,
-                  borderLeft: `4px solid ${event.color}`,
-                }}
-              >
-                <div className="calendar-event-content">
-                  <p className="calendar-event-title">{event.title}</p>
-                  <p className="calendar-event-subject">{event.subject}</p>
-                  {timeRange && ShowTime && (
-                    <p className="calendar-event-meta">{timeRange}</p>
-                  )}
+              return (
+                <div
+                  key={index}
+                  className="calendar-event"
+                  style={{
+                    gridColumn: daysPositions[event.day],
+                    gridRow: `${startRow} / ${finishRow}`,
+                    backgroundColor: `${event.color}20`,
+                    borderLeft: `4px solid ${event.color}`,
+                  }}
+                >
+                  <div className="calendar-event-content">
+                    <p className="calendar-event-title">{event.title}</p>
+                    <p className="calendar-event-subject">{event.subject}</p>
+                    {timeRange && displayTime && (
+                      <p className="calendar-event-meta">{timeRange}</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
         </div>
       </div>
     </>

@@ -16,8 +16,12 @@ function generateToken(user) {
 }
 
 function revokeToken(token) {
-    if (token) {
+    if (!token || typeof token !== 'string') return;
+    try {
+        jwt.verify(token, JWT_SECRET);
         revokedTokens.add(token);
+    } catch {
+        // Ignore invalid or expired tokens
     }
 }
 
