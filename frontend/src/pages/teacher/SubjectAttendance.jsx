@@ -7,6 +7,7 @@ import {
   FaChevronRight,
   FaClock,
   FaFileCsv,
+  FaFilePdf,
   FaQuestionCircle,
   FaSearch,
   FaTimes,
@@ -21,6 +22,7 @@ import {
   SaveAttendance,
 } from "../../services/TeacherService.js";
 import { exportToCsv } from "../../utils/exportCsv.js";
+import { exportAttendanceReportPdf } from "../../utils/exportPdf.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
 import "../../styles/subjectDetail.css";
 
@@ -217,6 +219,31 @@ function TeacherSubjectAttendance() {
     );
   };
 
+  const handleExportPdf = () => {
+    const rows = enrollments.map((en) => {
+      const st = students.find((s) => s.id === en.studentId);
+      const name = st?.user
+        ? `${st.user.firstName} ${st.user.lastName}`
+        : `Student #${en.studentId}`;
+      const stats = getStudentStats(en.studentId);
+      return {
+        name,
+        email: st?.user?.email || "",
+        status: stats.currentStatus || "unmarked",
+        attended: stats.attended,
+        total: stats.total,
+        rate: stats.rate,
+      };
+    });
+
+    exportAttendanceReportPdf({
+      subjectName: subject?.subjectName || "Subject",
+      date: selectedDate,
+      summary: sessionSummary,
+      rows,
+    });
+  };
+
   const todayIso = new Date().toISOString().slice(0, 10);
 
   return (
@@ -359,6 +386,16 @@ function TeacherSubjectAttendance() {
           >
             <FaCheckDouble />
             <span>{markingAll ? "Saving..." : "Mark All Present"}</span>
+          </button>
+
+          <button
+            type="button"
+            className="att-export-btn"
+            disabled={enrollments.length === 0}
+            onClick={handleExportPdf}
+          >
+            <FaFilePdf style={{ color: "#dc2626" }} />
+            <span>Export PDF</span>
           </button>
 
           <button

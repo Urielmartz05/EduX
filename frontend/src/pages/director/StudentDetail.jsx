@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaBookOpen } from "react-icons/fa";
+import { FaBookOpen, FaFilePdf } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext.jsx";
 import {
   CreateStudentSubject,
@@ -8,6 +8,7 @@ import {
   GetStudentData,
   GetSubjects,
 } from "../../services/DirectorService.js";
+import { exportGradeReportPdf } from "../../utils/exportPdf.js";
 import BannerSvg from "../../components/BannerSvg.jsx";
 import "../../styles/subjectDetail.css";
 import "../../styles/subjects.css";
@@ -159,32 +160,64 @@ function DirectorStudentDetail() {
         </div>
       )}
 
-      {/* ==================== PERIOD / SEMESTER FILTER ==================== */}
-      {periods.length > 0 && (
+      {/* ==================== PERIOD / SEMESTER FILTER & REPORT ==================== */}
+      <div className="teacher-section-header">
         <div className="subjects-filter-tabs">
-          <button
-            type="button"
-            className={`subjects-filter-tab ${
-              selectedPeriod === "all" ? "is-active" : ""
-            }`}
-            onClick={() => setSelectedPeriod("all")}
-          >
-            All Periods
-          </button>
-          {periods.map((period) => (
-            <button
-              key={period}
-              type="button"
-              className={`subjects-filter-tab ${
-                selectedPeriod === period ? "is-active" : ""
-              }`}
-              onClick={() => setSelectedPeriod(period)}
-            >
-              Period {period}
-            </button>
-          ))}
+          {periods.length > 0 && (
+            <>
+              <button
+                type="button"
+                className={`subjects-filter-tab ${
+                  selectedPeriod === "all" ? "is-active" : ""
+                }`}
+                onClick={() => setSelectedPeriod("all")}
+              >
+                All Periods
+              </button>
+              {periods.map((period) => (
+                <button
+                  key={period}
+                  type="button"
+                  className={`subjects-filter-tab ${
+                    selectedPeriod === period ? "is-active" : ""
+                  }`}
+                  onClick={() => setSelectedPeriod(period)}
+                >
+                  Period {period}
+                </button>
+              ))}
+            </>
+          )}
         </div>
-      )}
+
+        <button
+          type="button"
+          className="att-export-btn"
+          disabled={periodEnrollments.length === 0}
+          onClick={() => {
+            const rows = periodEnrollments.map((ss) => ({
+              subjectName:
+                subjects.find((s) => s.id === ss.subjectId)?.subjectName ||
+                `Subject #${ss.subjectId}`,
+              partial1: ss.partial1,
+              partial2: ss.partial2,
+              partial3: ss.partial3,
+              finalGrade: ss.finalGrade,
+            }));
+            exportGradeReportPdf({
+              studentName,
+              email: student?.user?.email || "",
+              major: student?.major?.majorName || "Major",
+              semester: student?.semester || "",
+              period: selectedPeriod === "all" ? "" : selectedPeriod,
+              rows,
+            });
+          }}
+        >
+          <FaFilePdf style={{ color: "#dc2626" }} />
+          <span>Report Card PDF</span>
+        </button>
+      </div>
 
       {/* ==================== SUBJECT CARDS ==================== */}
       <div className="subjects-grid">
