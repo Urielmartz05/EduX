@@ -937,3 +937,173 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
+/* =========================================================
+   MONTHLY DUE DATES CALENDAR (STUDENT HOMEWORK)
+   ========================================================= */
+.hw-cal-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+
+.hw-cal-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hw-cal-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: rgb(23, 23, 40);
+}
+
+.hw-cal-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hw-cal-btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #334155;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hw-cal-btn:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+    color: rgb(23, 23, 40);
+}
+
+.hw-cal-grid-wrap {
+    overflow-x: auto;
+}
+
+.hw-cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(110px, 1fr));
+    border-bottom: 1px solid #e2e8f0;
+    background-color: #ffffff;
+}
+
+.hw-cal-weekday {
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    border-right: 1px solid #f1f5f9;
+}
+
+.hw-cal-weekday:last-child {
+    border-right: none;
+}
+
+.hw-cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(110px, 1fr));
+}
+
+.hw-cal-cell {
+    min-height: 112px;
+    padding: 8px;
+    border-right: 1px solid #f1f5f9;
+    border-bottom: 1px solid #f1f5f9;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hw-cal-cell:nth-child(7n) {
+    border-right: none;
+}
+
+.hw-cal-cell.is-outside {
+    background-color: #f8fafc;
+}
+
+.hw-cal-cell.is-today {
+    background-color: #f8fbff;
+}
+
+.hw-cal-day-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hw-cal-cell.is-outside .hw-cal-day-num {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.hw-cal-cell.is-today .hw-cal-day-num {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.hw-cal-events {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.hw-cal-event {
+    width: 100%;
+    text-align: left;
+    border: none;
+    border-left: 3px solid #2563eb;
+    border-radius: 6px;
+    padding: 6px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.hw-cal-event:hover {
+    transform: translateY(-1px);
+    filter: brightness(0.96);
+}
+
+.hw-cal-event-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: rgb(23, 23, 40);
+    line-height: 1.25;
+}
+
+.hw-cal-event-meta {
+    font-size: 0.7rem;
+    color: #475569;
+    line-height: 1.2;
+}
