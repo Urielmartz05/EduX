@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FaBookOpen, FaCalendarAlt, FaUserGraduate } from "react-icons/fa";
+import { useUI } from "../../context/UIContext.jsx";
 import {
   CreateSubject,
   CreateSubjectMajor,
+  DeleteSubjectMajor,
   GetMajor,
   GetStudents,
   GetSubjectMajors,
@@ -16,6 +18,7 @@ import "../../styles/subjectDetail.css";
 function AdminMajorSemesterDetail() {
   const { id, semester } = useParams();
   const navigate = useNavigate();
+  const { confirmAction, showToast } = useUI();
   const semesterNum = Number(semester);
 
   /* =========================================================
@@ -106,9 +109,39 @@ function AdminMajorSemesterDetail() {
         description: "",
         color: "#3B82F6",
       });
+      showToast("Subject created.");
     } catch (err) {
       console.error("Error creating subject:", err);
       setErrorMsg(err.message || "Error creating subject");
+    }
+  };
+
+  const handleDeleteSemester = async () => {
+    setErrorMsg("");
+    if (students.length > 0) {
+      const msg = `Cannot delete Semester ${semesterNum} while ${students.length} ${
+        students.length === 1 ? "student is" : "students are"
+      } assigned to it.`;
+      setErrorMsg(msg);
+      showToast(msg, "error");
+      return;
+    }
+
+    const confirmed = await confirmAction(
+      `Are you sure you want to delete Semester ${semesterNum}? This will unlink all subjects from this semester.`
+    );
+    if (!confirmed) return;
+
+    try {
+      await Promise.all(
+        subjectMajors.map((sm) => DeleteSubjectMajor(sm.id))
+      );
+      showToast(`Semester ${semesterNum} deleted.`);
+      navigate(`/admin/majors/${id}`);
+    } catch (err) {
+      console.error("Error deleting semester:", err);
+      setErrorMsg(err.message || "Error deleting semester.");
+      showToast(err.message || "Error deleting semester.", "error");
     }
   };
 
@@ -318,6 +351,26 @@ function AdminMajorSemesterDetail() {
             <span>Schedule panel</span>
             <span>Open</span>
           </div>
+        </div>
+      </div>
+
+      {/* ==================== DELETE SEMESTER ==================== */}
+      <div className="subject-info-card">
+        <div className="teacher-section-header">
+          <div>
+            <h3>Delete Semester {semesterNum}</h3>
+            <p className="teacher-student-meta">
+              Remove all subject links for this semester if no students are
+              assigned to it.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="director-danger-btn"
+            onClick={handleDeleteSemester}
+          >
+            Delete Semester
+          </button>
         </div>
       </div>
     </>
