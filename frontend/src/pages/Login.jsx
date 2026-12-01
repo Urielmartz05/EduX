@@ -51,7 +51,12 @@ function LogIn() {
     <main className="login-page">
       <div className="login-container">
         <div className="login-header">
-          <h1>SchoolX</h1>
+          <div className="login-brand">
+            <span className="login-brand-mark">X</span>
+            <h1>
+              School<span className="login-logo-accent">X</span>
+            </h1>
+          </div>
           <p>Sign in to your account</p>
         </div>
 
@@ -80,7 +85,7 @@ function LogIn() {
             />
           </div>
 
-          {error && <p className="login-error" style={{ color: 'red', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</p>}
+          {error && <p className="login-error">{error}</p>}
 
           <button
             type="submit"

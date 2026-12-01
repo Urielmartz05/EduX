@@ -36,7 +36,7 @@ function Header({ onToggleSidebar }) {
   };
 
   return (
-    <header>
+    <header className="app-header">
       <div className="header-logo">
         <button
           type="button"

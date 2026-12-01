@@ -4,7 +4,7 @@
     box-sizing: border-box;
 }
 
-header {
+.app-header {
     position: fixed;
     top: 0;
     left: 0;

@@ -4,7 +4,7 @@
     box-sizing: border-box;
 }
 
-aside {
+.app-sidebar {
     position: fixed;
     top: 90px;
     left: 0;
@@ -22,7 +22,7 @@ aside {
     transition: width 0.3s ease;
 }
 
-aside:hover {
+.app-sidebar:hover {
     width: 260px;
 }
 
@@ -47,7 +47,7 @@ aside:hover {
     transition: opacity 0.2s ease;
 }
 
-aside:hover .user-data p {
+.app-sidebar:hover .user-data p {
     opacity: 1;
 }
 
@@ -117,13 +117,13 @@ aside:hover .user-data p {
 
 
 @media (max-width: 768px) {
-    aside {
+    .app-sidebar {
         transform: translateX(-100%);
         width: 260px;
         transition: transform 0.25s ease;
     }
 
-    .main-layout.sidebar-open aside {
+    .main-layout.sidebar-open .app-sidebar {
         transform: translateX(0);
     }
 

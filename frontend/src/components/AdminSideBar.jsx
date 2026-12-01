@@ -15,7 +15,7 @@ function AdminSideBar() {
     const { user } = useAuth();
 
     return (
-        <aside>
+        <aside className="app-sidebar">
             <div className="sidebar-user-data">
                 <div className="user-data">
                     <span><FaUser /></span>
